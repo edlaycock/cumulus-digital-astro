@@ -1,12 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { useTurnstile } from "./ui/use-turnstile";
 
 /* Free AI visibility audit. Talks to the Cumulus app's /public/audit API.
    PUBLIC_AUDIT_API_BASE: the app's address, e.g. https://app.cumulusdigital.co.uk
-   PUBLIC_TURNSTILE_SITE_KEY: Cloudflare Turnstile site key for this domain. */
+   PUBLIC_AUDIT_TURNSTILE_SITE_KEY: the audit's own Turnstile widget (its secret is in the
+   app's .env). Not PUBLIC_TURNSTILE_SITE_KEY, which is the contact form's widget. */
 
 const API = (import.meta.env.PUBLIC_AUDIT_API_BASE || "").replace(/\/$/, "") + "/public/audit";
-const SITE_KEY = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || "";
+const SITE_KEY = import.meta.env.PUBLIC_AUDIT_TURNSTILE_SITE_KEY || "";
+const TOKEN_WAIT_MS = 10000;
 const STORAGE_KEY = "cd_audit";
 const POLL_MS = 5000;
 
@@ -22,15 +25,6 @@ type Status = {
   unlocked: boolean;
 };
 type Step = "find" | "confirm" | "manual" | "check" | "running" | "teaser" | "done";
-
-declare global {
-  interface Window {
-    turnstile?: {
-      render: (el: HTMLElement, opts: Record<string, unknown>) => string;
-      reset: (id?: string) => void;
-    };
-  }
-}
 
 const MESSAGES: Record<string, string> = {
   verification: "We couldn't confirm you're a person. Please refresh the page and try again.",
@@ -82,38 +76,18 @@ export default function AiAudit() {
   const [unlock, setUnlock] = useState({ name: "", email: "", consent: false });
   const [result, setResult] = useState<{ report_url: string; email_sent: boolean } | null>(null);
 
-  // Turnstile: one widget; every protected call takes its token and resets it.
-  const widgetEl = useRef<HTMLDivElement>(null);
-  const widgetId = useRef<string | undefined>(undefined);
-  const tokenRef = useRef<string | null>(null);
-  const waiters = useRef<((t: string) => void)[]>([]);
-
-  useEffect(() => {
-    if (!SITE_KEY) return;
-    const mount = () => {
-      if (!window.turnstile || !widgetEl.current || widgetId.current) return false;
-      widgetId.current = window.turnstile.render(widgetEl.current, {
-        sitekey: SITE_KEY,
-        callback: (t: string) => {
-          const waiting = waiters.current.splice(0);
-          if (waiting.length) waiting.forEach((w) => w(t));
-          else tokenRef.current = t;
-        },
-      });
-      return true;
-    };
-    if (mount()) return;
-    const timer = window.setInterval(() => mount() && window.clearInterval(timer), 300);
-    return () => window.clearInterval(timer);
-  }, []);
+  // Turnstile (the site's shared hook): every spending call takes the current
+  // token, then resets the widget so the next call gets a fresh one.
+  const turnstile = useTurnstile(SITE_KEY || undefined);
 
   async function human(): Promise<string> {
-    if (!SITE_KEY) return "";
-    const ready = tokenRef.current;
-    tokenRef.current = null;
-    const t = ready ?? (await new Promise<string>((res) => waiters.current.push(res)));
-    window.turnstile?.reset(widgetId.current);
-    return t;
+    if (!turnstile.enabled) return "";
+    for (let waited = 0; waited < TOKEN_WAIT_MS; waited += 250) {
+      const t = turnstile.token();
+      if (t) { turnstile.reset(); return t; }
+      await new Promise((r) => window.setTimeout(r, 250));
+    }
+    throw new ApiError("verification");
   }
 
   async function run(fn: () => Promise<void>) {
@@ -353,7 +327,7 @@ export default function AiAudit() {
                   <input type="checkbox" checked={unlock.consent} onChange={(e) => setUnlock({ ...unlock, consent: e.target.checked })} />
                   <span>Send me occasional tips and offers from Cumulus Digital. You can unsubscribe at any time.</span>
                 </label>
-                <p className="audit-small">We'll email your report either way. See <a href="#audit-privacy">how we use your details</a>.</p>
+                <p className="audit-small">We'll email your report either way. See our <a href="/privacy/">privacy notice</a>.</p>
                 <button className="btn btn--primary btn--lg" disabled={busy}>{busy ? "Sending…" : "Email me the report →"}</button>
               </form>
             )}
@@ -370,7 +344,7 @@ export default function AiAudit() {
           </motion.div>
         )}
       </AnimatePresence>
-      <div ref={widgetEl} className="audit-turnstile" />
+      {turnstile.enabled && <div ref={turnstile.ref} className="audit-turnstile" />}
     </div>
   );
 }

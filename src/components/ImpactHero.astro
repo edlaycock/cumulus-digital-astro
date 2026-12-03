@@ -1,0 +1,123 @@
+---
+// Hero modelled on the YourTradeQuotes pattern: badge, two-tone display
+// headline, tick row, two actions, and a large perspective-tilted device
+// showing the real product. The device is the point — it carries the impact
+// that flat type alone does not.
+//
+// The whole assembly scales with one custom property (--ih-scale) so the
+// phone-sized version is the same composition, just smaller — not a
+// different layout with the device dropped.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { FlippingWordSwap } from './ui/flipping-word-swap';
+import { GlassFold } from './ui/glass-fold';
+
+interface Chip {
+  text: string;
+  /** corner to pin to */
+  at: 'tl' | 'tr' | 'bl' | 'br';
+  /** small filled dot before the text */
+  dot?: boolean;
+}
+
+interface Props {
+  badge: string;
+  /** plain lead-in, rendered near-black */
+  title: string;
+  /** second half of the headline, rendered in the accent colour */
+  titleAccent: string;
+  /** when set, the accent flips to this phrase on hover, focus or tap */
+  titleAccentAlt?: string;
+  lede: string;
+  ticks?: string[];
+  ctaText: string;
+  ctaHref: string;
+  secondaryText?: string;
+  secondaryHref?: string;
+  /** omit for a type-only hero with no device stage */
+  desktop?: ImageMetadata;
+  mobile?: ImageMetadata;
+  alt?: string;
+  chips?: Chip[];
+  /** when the captures are full-page, pan them inside the device window */
+  scroll?: boolean;
+  /** animated glass-fold WebGL ground; the copy goes white */
+  glass?: boolean;
+}
+
+const {
+  badge, title, titleAccent, titleAccentAlt, lede, ticks = [],
+  ctaText, ctaHref, secondaryText, secondaryHref,
+  desktop, mobile, alt, chips = [], scroll = false, glass = false,
+} = Astro.props;
+---
+
+<section class={`ih${glass ? ' hero-glass' : ''}`}>
+  <div class="ih-wash" aria-hidden="true"></div>
+  {glass && (
+    <div class="page-hero-bg" aria-hidden="true">
+      <GlassFold client:load />
+    </div>
+  )}
+
+  <div class="container ih-copy">
+    <p class="ih-badge"><span class="ih-badge-dot" aria-hidden="true"></span>{badge}</p>
+
+    <h1 class="ih-title">
+      {title}{' '}
+      <em>
+        {titleAccentAlt ? (
+          <FlippingWordSwap word1={titleAccent} word2={titleAccentAlt} client:visible />
+        ) : (
+          titleAccent
+        )}
+      </em>
+    </h1>
+
+    <p class="ih-lede">{lede}</p>
+
+    {ticks.length > 0 && (
+      <ul class="ih-ticks" role="list">
+        {ticks.map((t) => (
+          <li><span class="ih-tick" aria-hidden="true">✓</span>{t}</li>
+        ))}
+      </ul>
+    )}
+
+    <div class="ih-actions">
+      <a class="btn btn--primary btn--lg" href={ctaHref} data-magnetic>{ctaText}</a>
+      {secondaryText && (
+        <a class="btn btn--outline btn--lg" href={secondaryHref ?? '/work/'}>{secondaryText}</a>
+      )}
+    </div>
+  </div>
+
+  {desktop && (
+    <!-- the product, tilted -->
+    <div class="ih-stage">
+      <div class="ih-device">
+        <div class={`ih-laptop${scroll ? ' is-pan' : ''}`}>
+          <Image src={desktop} alt={alt} class={scroll ? 'site-pan' : undefined} style={scroll ? '--pan-dur: 22s' : undefined} widths={[720, 1100, 1600]} sizes="(max-width: 760px) 96vw, 1040px" loading="eager" />
+        </div>
+
+        {mobile && (
+          <div class="ih-phone">
+            <div class="iphone">
+              <div class="iphone-screen">
+                <Image src={mobile} alt="" class={scroll ? 'site-pan' : undefined} style={scroll ? '--pan-dur: 17s' : undefined} widths={[220, 440]} sizes="220px" loading="eager" />
+              </div>
+              <span class="iphone-frame" aria-hidden="true"></span>
+            </div>
+          </div>
+        )}
+
+        {chips.map((c) => (
+          <span class={`ih-chip ih-chip--${c.at}`}>
+            {c.dot !== false && <span class="ih-chip-dot" aria-hidden="true"></span>}
+            {c.text}
+          </span>
+        ))}
+      </div>
+    </div>
+  )}
+</section>

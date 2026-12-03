@@ -1,0 +1,170 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DeviceMockup from '../../components/DeviceMockup.astro';
+import WorkPreview from '../../components/WorkPreview.astro';
+import { GOOGLE_REVIEWS_URL } from '../../consts';
+
+export async function getStaticPaths() {
+  const work = (await getCollection('work')).filter((w) => !w.data.draft);
+  return work.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+
+const heroImg = d.mockup ?? d.image;
+const hasMockupDevices = Boolean(d.screenshotDesktop);
+const domain = d.url ? d.url.replace(/^https?:\/\//, '').replace(/\/$/, '') : null;
+
+// Reviews this client left, shown under the result. Google ones are badged.
+const clientReviews = (await getCollection('testimonials'))
+  .map((t) => t.data)
+  .filter((r) => r.work === entry.id);
+
+const related = (await getCollection('work'))
+  .filter((w) => w.id !== entry.id && !w.data.placeholder && !w.data.draft)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+---
+
+<BaseLayout title={`${d.client} — Case Study | Cumulus Digital`} description={d.summary}>
+  <!-- HERO -->
+  <section class="cs-hero">
+    <div class="container cs-hero-inner">
+      <nav class="cs-crumb" aria-label="Breadcrumb">
+        <a href="/">Home</a> <span>›</span> <a href="/work/">Case Studies</a> <span>›</span> <span>{d.client}</span>
+      </nav>
+      {d.sector && <p class="cs-eyebrow">{d.sector}</p>}
+      <h1 class="cs-title">{d.title}</h1>
+      <ul class="cs-tags" role="list">{d.services.map((s) => <li>{s}</li>)}</ul>
+      <div class="cs-hero-cta">
+        {d.url && (
+          <a class="btn btn--primary btn--lg" href={d.url} target="_blank" rel="noopener" data-magnetic>Visit the live site →</a>
+        )}
+        <a class="btn btn--outline btn--lg" href="/contact/">Start a project like this</a>
+      </div>
+    </div>
+
+    {/* the work itself, framed — the only imagery the system allows */}
+    {heroImg && (
+      <div class="container">
+        <figure class="cs-hero-shot">
+          <Image src={heroImg} alt={`${d.client} website`} widths={[800, 1400, 2000]} sizes="(max-width: 1200px) 100vw, 1200px" loading="eager" />
+        </figure>
+      </div>
+    )}
+  </section>
+
+  <!-- BODY -->
+  <section class="section cs-overview">
+    <div class="container cs-grid">
+      <div class="cs-body">
+        <p class="cs-lede">{d.summary}</p>
+        <div class="prose"><Content /></div>
+
+        {d.challenge && (<div class="cs-block" data-reveal><h2>The challenge</h2><p>{d.challenge}</p></div>)}
+
+        {hasMockupDevices && (
+          <div class="cs-devices" data-reveal>
+            <DeviceMockup client={d.client} url={d.url} desktop={d.screenshotDesktop} mobile={d.screenshotMobile} />
+          </div>
+        )}
+
+        {d.approach && (<div class="cs-block" data-reveal><h2>What we did</h2><p set:html={d.approach} /></div>)}
+
+        {d.brandColors && d.brandColors.length > 0 && (
+          <div class="cs-block cs-swatches-block" data-reveal>
+            <h2>Brand palette</h2>
+            <ul class="cs-swatches" role="list">
+              {d.brandColors.map((c) => (<li><span class="cs-swatch" style={`background:${c}`}></span><code>{c}</code></li>))}
+            </ul>
+          </div>
+        )}
+
+        {d.result && (<div class="cs-block" data-reveal><h2>The result</h2><p set:html={d.result} /></div>)}
+
+        {d.metrics && d.metrics.length > 0 && (
+          <ul class="cs-metrics" role="list">
+            {d.metrics.map((m) => (<li><strong>{m.value}</strong><span>{m.label}</span></li>))}
+          </ul>
+        )}
+
+        {clientReviews.map((r) => (
+          <figure class="cs-review" data-reveal>
+            <div class="cs-review-top">
+              <span class="review-stars" role="img" aria-label={`${r.rating} out of 5 stars`}>
+                {Array.from({ length: r.rating }).map(() => (
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.6l2.5 5.2 5.7.8-4.1 4 1 5.7L10 14.6 4.9 17.3l1-5.7-4.1-4 5.7-.8L10 1.6Z" fill="currentColor"/></svg>
+                ))}
+              </span>
+              {r.source === 'google' && <span class="review-source">Google review</span>}
+            </div>
+            {r.quote ? <blockquote>{r.quote}</blockquote> : <p class="cs-review-note">Left us a {r.rating}-star review on Google.</p>}
+            <figcaption class="cs-review-by">
+              {r.attribution}
+              {r.source === 'google' && (r.excerpt || !r.quote) && GOOGLE_REVIEWS_URL && (
+                <a href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener">{r.quote ? 'Read the full review on Google →' : 'See it on Google →'}</a>
+              )}
+            </figcaption>
+          </figure>
+        ))}
+
+        <div class="cs-actions">
+          {d.url && (<a class="btn btn--outline btn--lg" href={d.url} target="_blank" rel="noopener">Visit the live site →</a>)}
+          <a class="btn btn--primary btn--lg" href="/contact/" data-magnetic>Start a project like this →</a>
+        </div>
+      </div>
+
+      <aside class="cs-aside">
+        <div class="facts-card">
+          <dl>
+            <dt>Client</dt><dd>{d.client}</dd>
+            {d.sector && (<><dt>Sector</dt><dd>{d.sector}</dd></>)}
+            <dt>What we did</dt><dd>{d.services.join(', ')}</dd>
+            {domain && (<><dt>Live site</dt><dd><a href={d.url} target="_blank" rel="noopener">{domain}</a></dd></>)}
+          </dl>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- SHOWCASE -->
+  {d.gallery && d.gallery.length > 0 && (
+    <section class="section cs-showcase">
+      <div class="container">
+        <div class="section-header"><p class="section-label">A closer look</p><h2 class="section-title">The site, on every screen.</h2></div>
+        <div class="cs-gallery">
+          {d.gallery.map((img, i) => (
+            <figure class={`cs-shot ${img.height > img.width ? 'cs-shot--portrait' : 'cs-shot--wide'}`} data-reveal style={`--reveal-delay:${i * 0.08}s`}>
+              <Image src={img} alt={`${d.client} website mockup`} widths={[420, 900, 1400]} sizes="(max-width: 860px) 100vw, 900px" loading="lazy" />
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- RELATED -->
+  <section class="section cs-related">
+    <div class="container">
+      <div class="section-header"><h2 class="section-title">Explore other case studies</h2></div>
+      <ul class="work-grid" role="list">
+        {related.map((item) => (
+          <li class="work-card">
+            <a class="work-card-inner" href={`/work/${item.id}/`}>
+              <WorkPreview client={item.data.client} url={item.data.url} image={item.data.mockup ?? item.data.image} />
+              <div class="work-card-content">
+                <span class="work-client">{item.data.client}</span>
+                <h3>{item.data.title}</h3>
+                <span class="work-card-cta">View case study →</span>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
