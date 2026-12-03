@@ -1,0 +1,350 @@
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { useTurnstile } from "./ui/use-turnstile";
+
+/* Free AI visibility audit. Talks to the Cumulus app's /public/audit API.
+   PUBLIC_AUDIT_API_BASE: the app's address, e.g. https://app.cumulusdigital.co.uk
+   PUBLIC_AUDIT_TURNSTILE_SITE_KEY: the audit's own Turnstile widget (its secret is in the
+   app's .env). Not PUBLIC_TURNSTILE_SITE_KEY, which is the contact form's widget. */
+
+const API = (import.meta.env.PUBLIC_AUDIT_API_BASE || "").replace(/\/$/, "") + "/public/audit";
+const SITE_KEY = import.meta.env.PUBLIC_AUDIT_TURNSTILE_SITE_KEY || "";
+const TOKEN_WAIT_MS = 10000;
+const STORAGE_KEY = "cd_audit";
+const POLL_MS = 5000;
+
+type Listing = Record<string, string | number | boolean | null>;
+type Inputs = {
+  brand: string; variations: string[]; address: string; phone: string; website: string;
+  category: string; towns: string[]; services: string[];
+};
+type Status = {
+  status: "collecting" | "completed" | "partial" | "failed"; brand: string | null; total: number;
+  received: number; score: number | null; answered: number | null;
+  competitors: { name: string; count: number }[]; sample: { question: string; answer: string } | null;
+  unlocked: boolean;
+};
+type Step = "find" | "confirm" | "manual" | "check" | "running" | "teaser" | "done";
+
+const MESSAGES: Record<string, string> = {
+  verification: "We couldn't confirm you're a person. Please refresh the page and try again.",
+  ip_limit: "You've run three audits today. Please come back tomorrow.",
+  daily_cap: "We've reached today's limit for free audits. Please try again tomorrow.",
+  try_later: "Our AI checks are busy right now. Please try again in a few minutes.",
+  inputs: "Please add at least one town and one service.",
+  email: "Please check your email address.",
+  email_limit: "You've had three reports this month. Please check your inbox for the earlier ones.",
+  not_ready: "Your results aren't ready yet.",
+  already_unlocked: "This report was already sent to a different email address.",
+  network: "We couldn't reach our servers. Please check your connection and try again.",
+};
+
+class ApiError extends Error {
+  constructor(public code: string) { super(code); }
+}
+
+async function call<T>(path: string, body?: unknown): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(API + path, body === undefined ? {} : {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError("network");
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const detail = typeof data?.detail === "string" ? data.detail : res.status === 404 ? "not_found" : "try_later";
+    throw new ApiError(detail);
+  }
+  return data as T;
+}
+
+const lines = (s: string) => s.split(/[\n,]/).map((x) => x.trim()).filter(Boolean);
+
+export default function AiAudit() {
+  const [step, setStep] = useState<Step>("find");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [name, setName] = useState("");
+  const [town, setTown] = useState("");
+  const [listing, setListing] = useState<Listing | null>(null);
+  const [signature, setSignature] = useState("");
+  const [form, setForm] = useState<Record<string, string>>({});
+  const [token, setToken] = useState("");
+  const [status, setStatus] = useState<Status | null>(null);
+  const [unlock, setUnlock] = useState({ name: "", email: "", consent: false });
+  const [result, setResult] = useState<{ report_url: string; email_sent: boolean } | null>(null);
+
+  // Turnstile (the site's shared hook): every spending call takes the current
+  // token, then resets the widget so the next call gets a fresh one.
+  const turnstile = useTurnstile(SITE_KEY || undefined);
+
+  async function human(): Promise<string> {
+    if (!turnstile.enabled) return "";
+    for (let waited = 0; waited < TOKEN_WAIT_MS; waited += 250) {
+      const t = turnstile.token();
+      if (t) { turnstile.reset(); return t; }
+      await new Promise((r) => window.setTimeout(r, 250));
+    }
+    throw new ApiError("verification");
+  }
+
+  async function run(fn: () => Promise<void>) {
+    setBusy(true);
+    setError("");
+    try {
+      await fn();
+    } catch (e) {
+      const code = e instanceof ApiError ? e.code : "try_later";
+      setError(MESSAGES[code] || MESSAGES.try_later);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Returning visitor: show their last audit (UX only; the server enforces limits).
+  useEffect(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) return;
+    call<Status>("/" + encodeURIComponent(saved))
+      .then((s) => { setToken(saved); setStatus(s); setStep(s.unlocked ? "done" : s.status === "collecting" ? "running" : "teaser"); })
+      .catch(() => localStorage.removeItem(STORAGE_KEY));
+  }, []);
+
+  // Poll while ChatGPT answers.
+  useEffect(() => {
+    if (step !== "running" || !token) return;
+    let stop = false;
+    const tick = async () => {
+      try {
+        const s = await call<Status>("/" + encodeURIComponent(token));
+        if (stop) return;
+        setStatus(s);
+        if (s.status === "failed") { setError(MESSAGES.try_later); localStorage.removeItem(STORAGE_KEY); setStep("find"); return; }
+        if (s.status !== "collecting") { setStep("teaser"); return; }
+      } catch { /* keep polling */ }
+      if (!stop) window.setTimeout(tick, POLL_MS);
+    };
+    tick();
+    return () => { stop = true; };
+  }, [step, token]);
+
+  const find = (e: { preventDefault(): void }) => {
+    e.preventDefault();
+    run(async () => {
+      const r = await call<{ found: boolean; listing?: Listing; signature?: string }>("/lookup", {
+        turnstile: await human(), name, town,
+      });
+      if (r.found && r.listing) { setListing(r.listing); setSignature(r.signature || ""); setStep("confirm"); }
+      else { setListing(null); setSignature(""); setForm({ title: name, address: town }); setStep("manual"); }
+    });
+  };
+
+  const prepare = (source: Listing) => run(async () => {
+    const p = await call<Inputs>("/prepare", { turnstile: await human(), listing: source });
+    setForm({
+      brand: p.brand, variations: p.variations.join(", "), address: p.address, phone: p.phone,
+      website: p.website, category: p.category, towns: p.towns.join(", ") || town,
+      services: p.services.join("\n"),
+    });
+    setStep("check");
+  });
+
+  const manualListing = (): Listing => ({
+    title: form.title || name, address: form.address || "", phone: form.phone || "",
+    website: form.website || "", category: form.category || "",
+  });
+
+  const start = (e: { preventDefault(): void }) => {
+    e.preventDefault();
+    run(async () => {
+      const inputs: Inputs = {
+        brand: form.brand || "", variations: lines(form.variations || ""), address: form.address || "",
+        phone: form.phone || "", website: form.website || "", category: form.category || "",
+        towns: lines(form.towns || ""), services: lines(form.services || ""),
+      };
+      if (!inputs.towns.length || !inputs.services.length) throw new ApiError("inputs");
+      const r = await call<{ token: string }>("/start", {
+        turnstile: await human(), listing: listing || manualListing(), signature, inputs,
+      });
+      localStorage.setItem(STORAGE_KEY, r.token);
+      setToken(r.token);
+      setStatus(null);
+      setStep("running");
+    });
+  };
+
+  const sendReport = (e: { preventDefault(): void }) => {
+    e.preventDefault();
+    run(async () => {
+      const r = await call<{ report_url: string; email_sent: boolean }>(
+        "/" + encodeURIComponent(token) + "/unlock",
+        { name: unlock.name, email: unlock.email, marketing_consent: unlock.consent },
+      );
+      setResult(r);
+      setStep("done");
+    });
+  };
+
+  const restart = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    setToken(""); setStatus(null); setListing(null); setSignature(""); setResult(null); setError("");
+    setStep("find");
+  };
+
+  const field = (key: string, label: string, opts: { area?: boolean; hint?: string; type?: string } = {}) => (
+    <label className="audit-field">
+      <span>{label}</span>
+      {opts.area ? (
+        <textarea rows={6} value={form[key] || ""} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
+      ) : (
+        <input type={opts.type || "text"} value={form[key] || ""} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
+      )}
+      {opts.hint && <small>{opts.hint}</small>}
+    </label>
+  );
+
+  const fade = { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -16 },
+    transition: { duration: 0.35 } };
+  const progress = status && status.total ? Math.round((status.received / status.total) * 100) : 0;
+
+  return (
+    <div className="audit">
+      {error && <p className="audit-error" role="alert">{error}</p>}
+      <AnimatePresence mode="wait">
+        {step === "find" && (
+          <motion.form key="find" className="audit-card" onSubmit={find} {...fade}>
+            <h2>Find your business</h2>
+            <label className="audit-field"><span>Business name</span>
+              <input required minLength={2} maxLength={120} value={name} onChange={(e) => setName(e.target.value)} />
+            </label>
+            <label className="audit-field"><span>Town</span>
+              <input maxLength={60} value={town} onChange={(e) => setTown(e.target.value)} placeholder="e.g. Guildford" />
+            </label>
+            <button className="btn btn--primary btn--lg" disabled={busy}>{busy ? "Searching…" : "Find my business →"}</button>
+            <button type="button" className="audit-link" onClick={() => { setForm({ title: name, address: town }); setStep("manual"); }}>
+              Not on Google? Enter your details
+            </button>
+          </motion.form>
+        )}
+
+        {step === "confirm" && listing && (
+          <motion.div key="confirm" className="audit-card" {...fade}>
+            <h2>Is this you?</h2>
+            <div className="audit-listing">
+              <strong>{String(listing.title || "")}</strong>
+              <span>{String(listing.address || "")}</span>
+              {listing.category && <span>{String(listing.category)}</span>}
+            </div>
+            <button className="btn btn--primary btn--lg" disabled={busy} onClick={() => prepare(listing)}>
+              {busy ? "Getting your details…" : "Yes, that's us →"}
+            </button>
+            <button type="button" className="audit-link" onClick={() => { setListing(null); setSignature(""); setForm({ title: name, address: town }); setStep("manual"); }}>
+              No, enter my details instead
+            </button>
+          </motion.div>
+        )}
+
+        {step === "manual" && (
+          <motion.form key="manual" className="audit-card" {...fade}
+            onSubmit={(e) => { e.preventDefault(); setListing(null); setSignature(""); prepare(manualListing()); }}>
+            <h2>Your business</h2>
+            {field("title", "Business name")}
+            {field("address", "Address, including postcode")}
+            {field("category", "What kind of business is it?", { hint: "e.g. dentist, plumber, accountant" })}
+            {field("website", "Website (optional)", { type: "url" })}
+            {field("phone", "Phone (optional)", { type: "tel" })}
+            <button className="btn btn--primary btn--lg" disabled={busy || !form.title || !form.category}>
+              {busy ? "Getting your details…" : "Continue →"}
+            </button>
+          </motion.form>
+        )}
+
+        {step === "check" && (
+          <motion.form key="check" className="audit-card" onSubmit={start} {...fade}>
+            <h2>Check your details</h2>
+            <p className="audit-help">We'll write 20 questions a customer might ask ChatGPT, then see whether it recommends you.</p>
+            {field("brand", "Business name")}
+            {field("variations", "Other names people use", { hint: "Separate with commas" })}
+            {field("towns", "Towns you serve", { hint: "Up to three, separated with commas" })}
+            {field("services", "Services", { area: true, hint: "One per line, most important first" })}
+            {field("website", "Website", { type: "url" })}
+            {field("phone", "Phone", { type: "tel" })}
+            {field("address", "Address")}
+            <button className="btn btn--primary btn--lg" disabled={busy}>{busy ? "Writing your questions…" : "Run my free audit →"}</button>
+          </motion.form>
+        )}
+
+        {step === "running" && (
+          <motion.div key="running" className="audit-card" {...fade}>
+            <h2>Asking ChatGPT…</h2>
+            <p className="audit-help">This usually takes a few minutes. You can leave this page open, or come back later.</p>
+            <div className="audit-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
+              <div style={{ width: progress + "%" }} />
+            </div>
+            <p aria-live="polite">{status ? `${status.received} of ${status.total} answers in` : "Sending your questions…"}</p>
+          </motion.div>
+        )}
+
+        {(step === "teaser" || step === "done") && status && (
+          <motion.div key="teaser" className="audit-card" {...fade}>
+            <p className="audit-eyebrow">{status.brand}</p>
+            <p className="audit-score">
+              ChatGPT mentioned you in <strong>{status.score ?? 0}</strong> of {status.answered ?? 0} answers
+            </p>
+            {status.competitors.length > 0 && (
+              <>
+                <h3>It recommended these instead</h3>
+                <ol className="audit-rivals">
+                  {status.competitors.map((c) => <li key={c.name}>{c.name} <small>({c.count})</small></li>)}
+                </ol>
+              </>
+            )}
+            {status.sample && (
+              <div className="audit-sample">
+                <p className="audit-q">“{status.sample.question}”</p>
+                <p className="audit-a">{status.sample.answer}</p>
+              </div>
+            )}
+            <div className="audit-blurred" aria-hidden="true">
+              <p>Question 2 · Who would you recommend near me for …</p>
+              <p>Question 3 · Which company is best for …</p>
+              <p>Question 4 · I need someone reliable for …</p>
+            </div>
+
+            {step === "teaser" && (
+              <form className="audit-unlock" onSubmit={sendReport}>
+                <h3>Get the full report by email</h3>
+                <p className="audit-help">Every question, every answer, the sources ChatGPT used, and who it recommends.</p>
+                <label className="audit-field"><span>Your name</span>
+                  <input required maxLength={120} value={unlock.name} onChange={(e) => setUnlock({ ...unlock, name: e.target.value })} />
+                </label>
+                <label className="audit-field"><span>Email</span>
+                  <input required type="email" maxLength={255} value={unlock.email} onChange={(e) => setUnlock({ ...unlock, email: e.target.value })} />
+                </label>
+                <label className="audit-check">
+                  <input type="checkbox" checked={unlock.consent} onChange={(e) => setUnlock({ ...unlock, consent: e.target.checked })} />
+                  <span>Send me occasional tips and offers from Cumulus Digital. You can unsubscribe at any time.</span>
+                </label>
+                <p className="audit-small">We'll email your report either way. See our <a href="/privacy/">privacy notice</a>.</p>
+                <button className="btn btn--primary btn--lg" disabled={busy}>{busy ? "Sending…" : "Email me the report →"}</button>
+              </form>
+            )}
+
+            {step === "done" && (
+              <div className="audit-done" aria-live="polite">
+                {result && !result.email_sent
+                  ? <p>We couldn't send the email just now, but your report is ready:</p>
+                  : <p>Your report is on its way. Check your inbox.</p>}
+                {result && <p><a className="btn btn--ghost" href={result.report_url} target="_blank" rel="noopener">Open the report</a></p>}
+              </div>
+            )}
+            <button type="button" className="audit-link" onClick={restart}>Audit another business</button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {turnstile.enabled && <div ref={turnstile.ref} className="audit-turnstile" />}
+    </div>
+  );
+}

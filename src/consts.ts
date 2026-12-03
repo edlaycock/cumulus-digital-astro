@@ -55,6 +55,7 @@ export const NAV_LINKS = [
       { href: '/services/ai-seo/', label: 'AI SEO & AEO' },
       { href: '/services/ai-automation/', label: 'AI for Business' },
       { href: '/services/google-ads/', label: 'Google Ads' },
+      { href: '/ai-visibility-audit/', label: 'Free AI visibility check' },
     ],
   },
   {
