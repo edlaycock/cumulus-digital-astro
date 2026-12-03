@@ -41,6 +41,7 @@ const MESSAGES: Record<string, string> = {
   email: "Please check your email address.",
   email_limit: "You've had three reports this month. Please check your inbox for the earlier ones.",
   not_ready: "Your results aren't ready yet.",
+  already_unlocked: "This report was already sent to a different email address.",
   network: "We couldn't reach our servers. Please check your connection and try again.",
 };
 
