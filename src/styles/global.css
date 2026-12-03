@@ -4159,6 +4159,7 @@ h1.headline em,
 .audit-field small, .audit-help, .audit-small { color: var(--lt-muted); font-weight: 400; }
 .audit-small { font-size: .9rem; margin: 0; }
 .audit-link { background: none; border: 0; color: var(--cyan); text-decoration: underline; cursor: pointer; justify-self: start; font: inherit; padding: 0; }
+.audit-notice { background: var(--wash); border-left: 3px solid var(--cyan-lt); padding: .75rem 1rem; margin: 0; color: var(--lt-body); border-radius: 0 var(--radius-card) var(--radius-card) 0; }
 .audit-error { border: 1px solid var(--error); color: var(--error); border-radius: var(--radius-card); padding: .8rem 1rem; margin: 0 0 1rem; }
 .audit-listing { display: grid; gap: .2rem; padding: 1rem; border: 1px solid var(--lt-border); border-radius: var(--radius-card); color: var(--lt-body); }
 .audit-progress { height: 10px; background: var(--lt-border); border-radius: var(--radius-pill); overflow: hidden; }

@@ -39,6 +39,9 @@ const MESSAGES: Record<string, string> = {
   network: "We couldn't reach our servers. Please check your connection and try again.",
 };
 
+const NOT_FOUND = "We couldn't find that business on Google. Check the name matches your Google Maps listing and search again, or enter your details below.";
+const NOT_AVAILABLE = "Google search isn't responding right now. Try again in a minute, or enter your details below.";
+
 class ApiError extends Error {
   constructor(public code: string) { super(code); }
 }
@@ -66,6 +69,7 @@ export default function AiAudit() {
   const [step, setStep] = useState<Step>("find");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [name, setName] = useState("");
   const [town, setTown] = useState("");
   const [listing, setListing] = useState<Listing | null>(null);
@@ -133,11 +137,15 @@ export default function AiAudit() {
   const find = (e: { preventDefault(): void }) => {
     e.preventDefault();
     run(async () => {
-      const r = await call<{ found: boolean; listing?: Listing; signature?: string }>("/lookup", {
+      const r = await call<{ found: boolean; listing?: Listing; signature?: string; reason?: string }>("/lookup", {
         turnstile: await human(), name, town,
       });
-      if (r.found && r.listing) { setListing(r.listing); setSignature(r.signature || ""); setStep("confirm"); }
-      else { setListing(null); setSignature(""); setForm({ title: name, address: town }); setStep("manual"); }
+      if (r.found && r.listing) { setListing(r.listing); setSignature(r.signature || ""); setNotice(""); setStep("confirm"); }
+      else {
+        setListing(null); setSignature(""); setForm({ title: name });
+        setNotice(r.reason === "unavailable" ? NOT_AVAILABLE : NOT_FOUND);
+        setStep("manual");
+      }
     });
   };
 
@@ -223,7 +231,7 @@ export default function AiAudit() {
               <input maxLength={60} value={town} onChange={(e) => setTown(e.target.value)} placeholder="e.g. Guildford" />
             </label>
             <button className="btn btn--primary btn--lg" disabled={busy}>{busy ? "Searching…" : "Find my business →"}</button>
-            <button type="button" className="audit-link" onClick={() => { setForm({ title: name, address: town }); setStep("manual"); }}>
+            <button type="button" className="audit-link" onClick={() => { setForm({ title: name }); setNotice(""); setStep("manual"); }}>
               Not on Google? Enter your details
             </button>
           </motion.form>
@@ -240,7 +248,7 @@ export default function AiAudit() {
             <button className="btn btn--primary btn--lg" disabled={busy} onClick={() => prepare(listing)}>
               {busy ? "Getting your details…" : "Yes, that's us →"}
             </button>
-            <button type="button" className="audit-link" onClick={() => { setListing(null); setSignature(""); setForm({ title: name, address: town }); setStep("manual"); }}>
+            <button type="button" className="audit-link" onClick={() => { setListing(null); setSignature(""); setForm({ title: name }); setNotice(""); setStep("manual"); }}>
               No, enter my details instead
             </button>
           </motion.div>
@@ -250,6 +258,7 @@ export default function AiAudit() {
           <motion.form key="manual" className="audit-card" {...fade}
             onSubmit={(e) => { e.preventDefault(); setListing(null); setSignature(""); prepare(manualListing()); }}>
             <h2>Your business</h2>
+            {notice && <p className="audit-notice" role="status">{notice}</p>}
             {field("title", "Business name")}
             {field("address", "Address, including postcode")}
             {field("category", "What kind of business is it?", { hint: "e.g. dentist, plumber, accountant" })}
@@ -257,6 +266,9 @@ export default function AiAudit() {
             {field("phone", "Phone (optional)", { type: "tel" })}
             <button className="btn btn--primary btn--lg" disabled={busy || !form.title || !form.category}>
               {busy ? "Getting your details…" : "Continue →"}
+            </button>
+            <button type="button" className="audit-link" onClick={() => { setNotice(""); setStep("find"); }}>
+              Search Google again
             </button>
           </motion.form>
         )}
