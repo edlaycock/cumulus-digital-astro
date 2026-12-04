@@ -23,6 +23,7 @@ type Status = {
   received: number; score: number | null; answered: number | null;
   competitors: { name: string; count: number }[]; sample: { question: string; answer: string } | null;
   unlocked: boolean;
+  created_at?: string | null;
 };
 type Step = "find" | "confirm" | "manual" | "check" | "running" | "teaser" | "done";
 
@@ -63,6 +64,16 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
   return data as T;
 }
 
+// ChatGPT answers come as markdown; the teaser shows them as plain text.
+const plain = (md: string) => md
+  .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+  .replace(/^#{1,6}\s+/gm, "")
+  .replace(/(\*\*|__)(.+?)\1/g, "$2")
+  .replace(/^\s*[-*]\s+/gm, "• ");
+
+const checkedOn = (iso?: string | null) =>
+  iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
+
 const lines = (s: string) => s.split(/[\n,]/).map((x) => x.trim()).filter(Boolean);
 
 export default function AiAudit() {
@@ -70,6 +81,7 @@ export default function AiAudit() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [earlier, setEarlier] = useState(false);
   const [name, setName] = useState("");
   const [town, setTown] = useState("");
   const [listing, setListing] = useState<Listing | null>(null);
@@ -112,7 +124,7 @@ export default function AiAudit() {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (!saved) return;
     call<Status>("/" + encodeURIComponent(saved))
-      .then((s) => { setToken(saved); setStatus(s); setStep(s.unlocked ? "done" : s.status === "collecting" ? "running" : "teaser"); })
+      .then((s) => { setToken(saved); setStatus(s); setEarlier(true); setStep(s.unlocked ? "done" : s.status === "collecting" ? "running" : "teaser"); })
       .catch(() => localStorage.removeItem(STORAGE_KEY));
   }, []);
 
@@ -153,7 +165,8 @@ export default function AiAudit() {
     const p = await call<Inputs>("/prepare", { turnstile: await human(), listing: source });
     setForm({
       brand: p.brand, variations: p.variations.join(", "), address: p.address, phone: p.phone,
-      website: p.website, category: p.category, towns: p.towns.join(", ") || town,
+      website: p.website, category: p.category,
+      towns: [...new Map([town, ...p.towns].filter(Boolean).map((t) => [t.toLowerCase(), t])).values()].slice(0, 3).join(", "),
       services: p.services.join("\n"),
     });
     setStep("check");
@@ -173,10 +186,11 @@ export default function AiAudit() {
         towns: lines(form.towns || ""), services: lines(form.services || ""),
       };
       if (!inputs.towns.length || !inputs.services.length) throw new ApiError("inputs");
-      const r = await call<{ token: string }>("/start", {
+      const r = await call<{ token: string; existing?: boolean }>("/start", {
         turnstile: await human(), listing: listing || manualListing(), signature, inputs,
       });
       localStorage.setItem(STORAGE_KEY, r.token);
+      setEarlier(!!r.existing);
       setToken(r.token);
       setStatus(null);
       setStep("running");
@@ -197,7 +211,7 @@ export default function AiAudit() {
 
   const restart = () => {
     localStorage.removeItem(STORAGE_KEY);
-    setToken(""); setStatus(null); setListing(null); setSignature(""); setResult(null); setError("");
+    setToken(""); setStatus(null); setEarlier(false); setListing(null); setSignature(""); setResult(null); setError("");
     setStep("find");
   };
 
@@ -230,7 +244,7 @@ export default function AiAudit() {
             <label className="audit-field"><span>Town</span>
               <input maxLength={60} value={town} onChange={(e) => setTown(e.target.value)} placeholder="e.g. Guildford" />
             </label>
-            <button className="btn btn--primary btn--lg" disabled={busy}>{busy ? "Searching…" : "Find my business →"}</button>
+            <button className="btn btn--primary btn--lg" disabled={busy}>{busy ? "Searching Google (up to 30 seconds)…" : "Find my business →"}</button>
             <button type="button" className="audit-link" onClick={() => { setForm({ title: name }); setNotice(""); setStep("manual"); }}>
               Not on Google? Enter your details
             </button>
@@ -302,6 +316,11 @@ export default function AiAudit() {
         {(step === "teaser" || step === "done") && status && (
           <motion.div key="teaser" className="audit-card" {...fade}>
             <p className="audit-eyebrow">{status.brand}</p>
+            {earlier && status.created_at && (
+              <p className="audit-notice" role="status">
+                These are the results from your check on {checkedOn(status.created_at)}. Each business can be checked once a week.
+              </p>
+            )}
             <p className="audit-score">
               ChatGPT mentioned you in <strong>{status.score ?? 0}</strong> of {status.answered ?? 0} answers
             </p>
@@ -316,7 +335,7 @@ export default function AiAudit() {
             {status.sample && (
               <div className="audit-sample">
                 <p className="audit-q">“{status.sample.question}”</p>
-                <p className="audit-a">{status.sample.answer}</p>
+                <p className="audit-a">{plain(status.sample.answer)}</p>
               </div>
             )}
             <div className="audit-blurred" aria-hidden="true">
