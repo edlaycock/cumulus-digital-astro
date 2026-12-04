@@ -294,7 +294,7 @@ export default function AiAudit() {
             {field("brand", "Business name")}
             {field("variations", "Other names people use", { hint: "Separate with commas" })}
             {field("towns", "Towns you serve", { hint: "Up to three, separated with commas" })}
-            {field("services", "Services", { area: true, hint: "One per line, most important first" })}
+            {field("services", "Services", { area: true, hint: "One per line, most important first. Remove anything you don't offer: every question is built from this list." })}
             {field("website", "Website", { type: "url" })}
             {field("phone", "Phone", { type: "tel" })}
             {field("address", "Address")}
@@ -305,11 +305,17 @@ export default function AiAudit() {
         {step === "running" && (
           <motion.div key="running" className="audit-card" {...fade}>
             <h2>Asking ChatGPT…</h2>
-            <p className="audit-help">This usually takes a few minutes. You can leave this page open, or come back later.</p>
-            <div className="audit-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
-              <div style={{ width: progress + "%" }} />
-            </div>
-            <p aria-live="polite">{status ? `${status.received} of ${status.total} answers in` : "Sending your questions…"}</p>
+            <p className="audit-help">This usually takes 1 to 3 minutes. You can leave this page open, or come back later.</p>
+            {progress > 0 ? (
+              <div className="audit-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
+                <div style={{ width: progress + "%" }} />
+              </div>
+            ) : (
+              <div className="audit-progress audit-progress--waiting" role="progressbar" aria-label="Waiting for ChatGPT's first answers">
+                <div />
+              </div>
+            )}
+            <p aria-live="polite">{status && status.received > 0 ? `${status.received} of ${status.total} answers in` : "ChatGPT is answering your 20 questions…"}</p>
           </motion.div>
         )}
 
