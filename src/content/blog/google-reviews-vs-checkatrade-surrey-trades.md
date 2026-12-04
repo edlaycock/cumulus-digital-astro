@@ -1,6 +1,7 @@
 ---
 title: "Are Google Reviews or Checkatrade Reviews Worth More to a Surrey Trade?"
 description: "Google reviews or Checkatrade reviews: which does more for a Surrey builder, plumber or electrician? A plain answer, and how to work out what your reviews are actually earning you."
+image: "./images/google-reviews-hero.png"
 pubDate: 2026-12-04
 faqs:
   - q: "Are Google reviews or Checkatrade reviews more important for a trade?"
@@ -26,6 +27,8 @@ That doesn't make Checkatrade worthless. Plenty of homeowners trust a vetted dir
 ## How do Google reviews help me get found?
 
 Google says local results are based on relevance, distance and prominence, and that more reviews and positive ratings can help your local ranking. Prominence is about how well known a business is, and reviews are one of the clearest signals of that.
+
+![A dark glass map with small pins, one taller pin glowing teal with stars rising from it](./images/google-reviews-found.png)
 
 So every honest review on your Google Business Profile does two jobs. It persuades the homeowner reading it, and it nudges Google towards showing you to the next one. Google is also clear that nobody can pay for a better local ranking, which makes reviews one of the few levers that are entirely in your hands.
 
@@ -58,6 +61,8 @@ That gives you what each Checkatrade job really cost. Compare it with the value 
 ## How should I reply to a bad review?
 
 Calmly, briefly and in public, then take the detail offline. The person you're really writing for is the next homeowner reading it, not the reviewer.
+
+![Two frosted glass speech bubbles, one dim on the left and a calm glowing reply bubble beside it](./images/google-reviews-reply.png)
 
 A good reply thanks them for the feedback, states the facts without arguing, and offers a way to sort it out: a phone number or an invitation to get in touch. Keep it to three or four sentences. If the review is from someone who was never a customer, say so politely and report it to Google through your Business Profile.
 

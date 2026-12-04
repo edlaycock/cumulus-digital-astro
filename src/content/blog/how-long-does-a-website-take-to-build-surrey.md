@@ -1,6 +1,7 @@
 ---
 title: "How Long Does a Website Take to Build for a Surrey Business, and What Slows It Down?"
 description: "Most small business websites take a few weeks, not months. Here is what actually decides the timeline for a Surrey trade or local business, and how to keep yours moving."
+image: "./images/website-build-time-hero.png"
 pubDate: 2026-12-04
 faqs:
   - q: "How long does a small business website take to build?"
@@ -41,6 +42,8 @@ Waiting on content, more than anything else. In our experience the hold-ups come
 
 None of these are anyone's fault. They're just where the time goes.
 
+![A queue of frosted glass objects waiting in line: a phone full of photos, a padlock, a stack of documents and a pair of speech bubbles](./images/website-build-time-holdups.png)
+
 ## What can I prepare before the build starts?
 
 Gather your logins, your photos and your list of services before the first meeting. That alone can save weeks.
@@ -59,6 +62,8 @@ If your photos are thin, start taking them now on every job. Even a decent phone
 ## What happens at each stage of a website build?
 
 There are four stages, and only the middle two are mostly in our hands. The first and last depend just as much on you.
+
+![Four frosted glass steps rising left to right, holding a speech bubble, a sketch pad, code brackets and a small laptop](./images/website-build-time-stages.png)
 
 First, we get to know the business: what you sell, who buys it, which towns you want work from and what a good enquiry looks like. This is a conversation, not a form, and it's where we spot gaps in content early.
 

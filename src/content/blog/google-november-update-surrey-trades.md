@@ -1,6 +1,7 @@
 ---
 title: "Has Google's November Update Hit My Website? What Surrey Trades Should Check This Week"
 description: "Google's November 2026 core update finished on 24 November. Here is how a Surrey builder, plumber or electrician can tell whether it moved their website, and what to do if it did."
+image: "./images/google-november-update-hero.png"
 pubDate: 2026-12-03
 faqs:
   - q: "When did Google's November 2026 core update happen?"
@@ -35,6 +36,8 @@ Checking during the rollout is a bit like judging a job while the plaster is sti
 
 Use Google Search Console. It's free and it shows exactly which searches you appear for, and where you rank for each one.
 
+![A frosted glass laptop showing two glowing line charts side by side, with a magnifying glass over the gap between them](./images/google-november-update-compare.png)
+
 If you've never set it up, do that first. It takes about fifteen minutes and you'll be glad of it every time something like this happens. Once you're in:
 
 1. Open the **Performance** report.
@@ -48,6 +51,8 @@ Both ranges run Wednesday to Tuesday. Searches rise and fall through the week, s
 ## Is it the update, or is it just December?
 
 This is the question that matters most, and the numbers usually answer it.
+
+![A frosted glass calendar with a small snowflake beside a glass ladder whose top rung stays level and glowing](./images/google-november-update-season.png)
 
 If your impressions went down but your average position stayed about the same, fewer people were searching. That is the season. Homeowners park jobs in the run-up to Christmas, which we covered in [why the phone goes quiet in November](/why-has-my-phone-gone-quiet/), and it has nothing to do with Google.
 
