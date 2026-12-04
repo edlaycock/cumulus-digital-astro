@@ -4164,6 +4164,8 @@ h1.headline em,
 .audit-listing { display: grid; gap: .2rem; padding: 1rem; border: 1px solid var(--lt-border); border-radius: var(--radius-card); color: var(--lt-body); }
 .audit-progress { height: 10px; background: var(--lt-border); border-radius: var(--radius-pill); overflow: hidden; }
 .audit-progress > div { height: 100%; background: var(--cyan); transition: width .6s var(--ease); }
+.audit-progress--waiting > div { width: 35%; animation: audit-waiting 1.4s var(--ease) infinite; }
+@keyframes audit-waiting { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
 .audit-eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; color: var(--lt-muted); margin: 0; }
 .audit-score { font-family: var(--font-h); font-size: clamp(1.5rem, 4vw, 2.2rem); line-height: 1.2; margin: 0; color: var(--lt-text); }
 .audit-score strong { color: var(--cyan); font-weight: 900; }
@@ -4178,4 +4180,7 @@ h1.headline em,
 .audit-check input { margin-top: .3rem; }
 .audit-turnstile { margin-top: 1rem; }
 .audit-privacy { margin-top: 2rem; color: var(--lt-muted); font-size: .9rem; }
-@media (prefers-reduced-motion: reduce) { .audit-progress > div { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .audit-progress > div { transition: none; }
+  .audit-progress--waiting > div { animation: none; width: 100%; opacity: .35; }
+}
