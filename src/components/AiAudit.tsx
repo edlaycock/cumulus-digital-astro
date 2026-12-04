@@ -244,7 +244,7 @@ export default function AiAudit() {
             <label className="audit-field"><span>Town</span>
               <input maxLength={60} value={town} onChange={(e) => setTown(e.target.value)} placeholder="e.g. Guildford" />
             </label>
-            <button className="btn btn--primary btn--lg" disabled={busy}>{busy ? "Searching Google (up to 30 seconds)…" : "Find my business →"}</button>
+            <button className="btn btn--primary btn--lg" disabled={busy}>{busy ? "Searching Google (this can take up to a minute)…" : "Find my business →"}</button>
             <button type="button" className="audit-link" onClick={() => { setForm({ title: name }); setNotice(""); setStep("manual"); }}>
               Not on Google? Enter your details
             </button>
