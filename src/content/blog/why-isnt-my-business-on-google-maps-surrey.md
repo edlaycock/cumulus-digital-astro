@@ -1,6 +1,7 @@
 ---
 title: "Why Isn't My Building Firm Showing on Google Maps in My Town? A Guide for Surrey Trades"
 description: "Your firm shows on Google Maps when you search from the yard, but customers a few miles away never see it. Here is why, and what actually gets a Surrey trade into the map results in neighbouring towns."
+image: "./images/google-reviews-found.png"
 pubDate: 2026-12-08
 faqs:
   - q: "Why does my business show on Google Maps for me but not for my customers?"
@@ -51,6 +52,8 @@ On reviews in particular, it's worth reading [our comparison of Google and Check
 ## What should I check on my Google Business Profile this December?
 
 Start with the primary category, then work through the rest in an hour. December is a good time for it, because homeowners are planning January jobs and reading profiles over Christmas.
+
+![A frosted glass map pin surrounded by glowing stars and photos of finished jobs, like a complete Google Business Profile](./images/quiet-november-map-pin.png)
 
 Here is the check we'd run on any trade profile:
 
