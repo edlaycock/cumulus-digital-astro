@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import AiAudit from '../components/AiAudit';
+import AiOrbit from '../components/AiOrbit.astro';
 ---
 
 <BaseLayout
@@ -9,13 +10,18 @@ import AiAudit from '../components/AiAudit';
   description="Free check for UK local businesses: we ask ChatGPT 20 questions your customers ask and show how often it recommends you, and who it recommends instead."
 >
   <PageHero
+    glass
     eyebrow="Free AI visibility check"
-    lede="More customers now ask ChatGPT who to call. We ask it 20 questions your customers would ask, and show you how often it names you, and who it names instead."
+    lede="More customers now ask ChatGPT, Gemini and the other AI assistants who to call. We ask ChatGPT 20 questions your customers would ask, and show you how often it names you, and who it names instead."
   >
     Does AI <em class="glow">recommend</em> your business?
+    <Fragment slot="actions">
+      <a class="btn btn--primary btn--lg" href="#audit">Run my free check →</a>
+    </Fragment>
+    <AiOrbit slot="visual" />
   </PageHero>
 
-  <section class="section audit-section">
+  <section class="section audit-section" id="audit">
     <div class="container audit-container">
       <AiAudit client:load />
 
