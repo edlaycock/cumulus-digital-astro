@@ -32,5 +32,8 @@ const { eyebrow, lede, glass = false, compact = false } = Astro.props;
     {Astro.slots.has('actions') && (
       <div class="page-hero-actions reveal d4"><slot name="actions" /></div>
     )}
+    {Astro.slots.has('visual') && (
+      <div class="page-hero-visual reveal d4"><slot name="visual" /></div>
+    )}
   </div>
 </section>

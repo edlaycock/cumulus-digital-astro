@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTurnstile } from "./ui/use-turnstile";
+import { AnimatedCircularProgressBar } from "./ui/animated-circular-progress-bar";
+import VisibilityQuiz, { QuizHelp, gaps, QUIZ, type QuizAnswer, type QuizAnswers } from "./VisibilityQuiz";
 
 /* Free AI visibility audit. Talks to the Cumulus app's /public/audit API.
    PUBLIC_AUDIT_API_BASE: the app's address, e.g. https://app.cumulusdigital.co.uk
@@ -11,6 +13,7 @@ const API = (import.meta.env.PUBLIC_AUDIT_API_BASE || "").replace(/\/$/, "") + "
 const SITE_KEY = import.meta.env.PUBLIC_AUDIT_TURNSTILE_SITE_KEY || "";
 const TOKEN_WAIT_MS = 10000;
 const STORAGE_KEY = "cd_audit";
+const QUIZ_KEY = "cd_audit_quiz";
 const POLL_MS = 5000;
 
 type Listing = Record<string, string | number | boolean | null>;
@@ -90,6 +93,15 @@ export default function AiAudit() {
   const [token, setToken] = useState("");
   const [status, setStatus] = useState<Status | null>(null);
   const [unlock, setUnlock] = useState({ name: "", email: "", consent: false });
+  const [quiz, setQuiz] = useState<QuizAnswers>({});
+  useEffect(() => {
+    try { setQuiz(JSON.parse(localStorage.getItem(QUIZ_KEY) || "{}")); } catch { /* private mode */ }
+  }, []);
+  const answer = (key: string, value: QuizAnswer) => {
+    const next = { ...quiz, [key]: value };
+    setQuiz(next);
+    try { localStorage.setItem(QUIZ_KEY, JSON.stringify(next)); } catch { /* private mode */ }
+  };
   const [result, setResult] = useState<{ report_url: string; email_sent: boolean } | null>(null);
 
   // Turnstile (the site's shared hook): every spending call takes the current
@@ -202,7 +214,7 @@ export default function AiAudit() {
     run(async () => {
       const r = await call<{ report_url: string; email_sent: boolean }>(
         "/" + encodeURIComponent(token) + "/unlock",
-        { name: unlock.name, email: unlock.email, marketing_consent: unlock.consent },
+        { name: unlock.name, email: unlock.email, marketing_consent: unlock.consent, quiz },
       );
       setResult(r);
       setStep("done");
@@ -211,6 +223,8 @@ export default function AiAudit() {
 
   const restart = () => {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(QUIZ_KEY);
+    setQuiz({});
     setToken(""); setStatus(null); setEarlier(false); setListing(null); setSignature(""); setResult(null); setError("");
     setStep("find");
   };
@@ -306,16 +320,13 @@ export default function AiAudit() {
           <motion.div key="running" className="audit-card" {...fade}>
             <h2>Asking ChatGPT…</h2>
             <p className="audit-help">This usually takes 1 to 3 minutes. You can leave this page open, or come back later.</p>
-            {progress > 0 ? (
-              <div className="audit-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
-                <div style={{ width: progress + "%" }} />
-              </div>
-            ) : (
-              <div className="audit-progress audit-progress--waiting" role="progressbar" aria-label="Waiting for ChatGPT's first answers">
-                <div />
-              </div>
-            )}
-            <p aria-live="polite">{status && status.received > 0 ? `${status.received} of ${status.total} answers in` : "ChatGPT is answering your 20 questions…"}</p>
+            <div className="audit-gauge">
+              <AnimatedCircularProgressBar value={progress} gaugePrimaryColor="var(--cyan-lt)"
+                gaugeSecondaryColor="var(--lt-border)" className={progress > 0 ? "" : "acpb--waiting"}
+                label={progress > 0 ? "Answers received" : "Waiting for ChatGPT's first answers"} />
+              <p aria-live="polite">{status && status.received > 0 ? `${status.received} of ${status.total} answers in` : "ChatGPT is answering your 20 questions…"}</p>
+            </div>
+            <VisibilityQuiz answers={quiz} onAnswer={answer} />
           </motion.div>
         )}
 
@@ -377,6 +388,19 @@ export default function AiAudit() {
                 {result && <p><a className="btn btn--ghost" href={result.report_url} target="_blank" rel="noopener">Open the report</a></p>}
               </div>
             )}
+            {QUIZ.some((q) => !quiz[q.key]) ? (
+              <VisibilityQuiz answers={quiz} onAnswer={answer} />
+            ) : (
+              <section className="quiz">
+                <h3>{gaps(quiz).length ? "What we'd do for you" : "You're covering the basics"}</h3>
+                <QuizHelp answers={quiz} />
+              </section>
+            )}
+            <section className="audit-pitch">
+              <h3>More than AI search</h3>
+              <p className="audit-help">Cumulus Digital looks after the whole picture: we review and rebuild websites, run Google Ads and Facebook and Instagram campaigns, get you into the Google Maps top 3, and make sure ChatGPT recommends you.</p>
+              <a className="btn btn--primary btn--lg" href="/contact/">Book a free call →</a>
+            </section>
             <button type="button" className="audit-link" onClick={restart}>Audit another business</button>
           </motion.div>
         )}
