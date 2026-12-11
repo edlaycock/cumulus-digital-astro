@@ -4268,3 +4268,6 @@ h1.headline em,
 @media (prefers-reduced-motion: reduce) {
   .ai-orbit__ring, .ai-orbit__card, .ai-orbit__core { animation: none; }
 }
+
+.audit-gauge--working { padding-top: .5rem; }
+.audit-gauge--working .acpb { width: 7rem; height: 7rem; font-size: 1.15rem; }
