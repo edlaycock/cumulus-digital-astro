@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTurnstile } from "./ui/use-turnstile";
+import WorkingGauge, { type Working } from "./WorkingGauge";
 import { AnimatedCircularProgressBar } from "./ui/animated-circular-progress-bar";
 import VisibilityQuiz, { QuizHelp, gaps, QUIZ, type QuizAnswer, type QuizAnswers } from "./VisibilityQuiz";
 
@@ -82,6 +83,7 @@ const lines = (s: string) => s.split(/[\n,]/).map((x) => x.trim()).filter(Boolea
 export default function AiAudit() {
   const [step, setStep] = useState<Step>("find");
   const [busy, setBusy] = useState(false);
+  const [working, setWorking] = useState<Working | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [earlier, setEarlier] = useState(false);
@@ -118,8 +120,9 @@ export default function AiAudit() {
     throw new ApiError("verification");
   }
 
-  async function run(fn: () => Promise<void>) {
+  async function run(fn: () => Promise<void>, task?: Working) {
     setBusy(true);
+    setWorking(task || null);
     setError("");
     try {
       await fn();
@@ -128,6 +131,7 @@ export default function AiAudit() {
       setError(MESSAGES[code] || MESSAGES.try_later);
     } finally {
       setBusy(false);
+      setWorking(null);
     }
   }
 
@@ -170,7 +174,7 @@ export default function AiAudit() {
         setNotice(r.reason === "unavailable" ? NOT_AVAILABLE : NOT_FOUND);
         setStep("manual");
       }
-    });
+    }, { label: "Searching Google for your business…", seconds: 35 });
   };
 
   const prepare = (source: Listing) => run(async () => {
@@ -182,7 +186,7 @@ export default function AiAudit() {
       services: p.services.join("\n"),
     });
     setStep("check");
-  });
+  }, { label: "Reading your Google listing and website…", seconds: 20 });
 
   const manualListing = (): Listing => ({
     title: form.title || name, address: form.address || "", phone: form.phone || "",
@@ -206,7 +210,7 @@ export default function AiAudit() {
       setToken(r.token);
       setStatus(null);
       setStep("running");
-    });
+    }, { label: "Writing your 20 questions and sending them to ChatGPT…", seconds: 25 });
   };
 
   const sendReport = (e: { preventDefault(): void }) => {
@@ -258,7 +262,8 @@ export default function AiAudit() {
             <label className="audit-field"><span>Town</span>
               <input maxLength={60} value={town} onChange={(e) => setTown(e.target.value)} placeholder="e.g. Guildford" />
             </label>
-            <button className="btn btn--primary btn--lg" disabled={busy}>{busy ? "Searching Google (this can take up to a minute)…" : "Find my business →"}</button>
+            <button className="btn btn--primary btn--lg" disabled={busy}>{busy ? "Searching…" : "Find my business →"}</button>
+            {working && <WorkingGauge {...working} />}
             <button type="button" className="audit-link" onClick={() => { setForm({ title: name }); setNotice(""); setStep("manual"); }}>
               Not on Google? Enter your details
             </button>
@@ -276,6 +281,7 @@ export default function AiAudit() {
             <button className="btn btn--primary btn--lg" disabled={busy} onClick={() => prepare(listing)}>
               {busy ? "Getting your details…" : "Yes, that's us →"}
             </button>
+            {working && <WorkingGauge {...working} />}
             <button type="button" className="audit-link" onClick={() => { setListing(null); setSignature(""); setForm({ title: name }); setNotice(""); setStep("manual"); }}>
               No, enter my details instead
             </button>
@@ -295,6 +301,7 @@ export default function AiAudit() {
             <button className="btn btn--primary btn--lg" disabled={busy || !form.title || !form.category}>
               {busy ? "Getting your details…" : "Continue →"}
             </button>
+            {working && <WorkingGauge {...working} />}
             <button type="button" className="audit-link" onClick={() => { setNotice(""); setStep("find"); }}>
               Search Google again
             </button>
@@ -307,12 +314,13 @@ export default function AiAudit() {
             <p className="audit-help">We'll write 20 questions a customer might ask ChatGPT, then see whether it recommends you.</p>
             {field("brand", "Business name")}
             {field("variations", "Other names people use", { hint: "Separate with commas" })}
-            {field("towns", "Towns you serve", { hint: "Up to three, separated with commas" })}
-            {field("services", "Services", { area: true, hint: "One per line, most important first. Remove anything you don't offer: every question is built from this list." })}
+            {field("towns", "Towns you serve", { hint: "Up to three, separated with commas. Delete any you don't cover and add the ones you most want work in." })}
+            {field("services", "Services you offer", { area: true, hint: "We filled this in from your Google listing and website, so check it. Delete anything you don't do, and add anything you do that's missing. One service per line, most important first. Every one of the 20 questions is built from this list, so a service you don't offer wastes questions." })}
             {field("website", "Website", { type: "url" })}
             {field("phone", "Phone", { type: "tel" })}
             {field("address", "Address")}
             <button className="btn btn--primary btn--lg" disabled={busy}>{busy ? "Writing your questions…" : "Run my free audit →"}</button>
+            {working && <WorkingGauge {...working} />}
           </motion.form>
         )}
 
