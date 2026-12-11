@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTurnstile } from "./ui/use-turnstile";
 import WorkingGauge, { type Working } from "./WorkingGauge";
+import ServicesPicker, { QuestionPreview, type Service } from "./ServicesPicker";
 import { AnimatedCircularProgressBar } from "./ui/animated-circular-progress-bar";
 import VisibilityQuiz, { QuizHelp, gaps, QUIZ, type QuizAnswer, type QuizAnswers } from "./VisibilityQuiz";
 
@@ -92,6 +93,8 @@ export default function AiAudit() {
   const [listing, setListing] = useState<Listing | null>(null);
   const [signature, setSignature] = useState("");
   const [form, setForm] = useState<Record<string, string>>({});
+  const [services, setServices] = useState<Service[]>([]);
+  const [confirmed, setConfirmed] = useState(false);
   const [token, setToken] = useState("");
   const [status, setStatus] = useState<Status | null>(null);
   const [unlock, setUnlock] = useState({ name: "", email: "", consent: false });
@@ -183,8 +186,10 @@ export default function AiAudit() {
       brand: p.brand, variations: p.variations.join(", "), address: p.address, phone: p.phone,
       website: p.website, category: p.category,
       towns: [...new Map([town, ...p.towns].filter(Boolean).map((t) => [t.toLowerCase(), t])).values()].slice(0, 3).join(", "),
-      services: p.services.join("\n"),
     });
+    setServices([...new Map(p.services.filter(Boolean).map((s) => [s.toLowerCase(), s])).values()]
+      .slice(0, 20).map((name) => ({ name, on: true })));
+    setConfirmed(false);
     setStep("check");
   }, { label: "Reading your Google listing and website…", seconds: 20 });
 
@@ -199,7 +204,7 @@ export default function AiAudit() {
       const inputs: Inputs = {
         brand: form.brand || "", variations: lines(form.variations || ""), address: form.address || "",
         phone: form.phone || "", website: form.website || "", category: form.category || "",
-        towns: lines(form.towns || ""), services: lines(form.services || ""),
+        towns: lines(form.towns || ""), services: services.filter((s) => s.on).map((s) => s.name),
       };
       if (!inputs.towns.length || !inputs.services.length) throw new ApiError("inputs");
       const r = await call<{ token: string; existing?: boolean }>("/start", {
@@ -315,11 +320,16 @@ export default function AiAudit() {
             {field("brand", "Business name")}
             {field("variations", "Other names people use", { hint: "Separate with commas" })}
             {field("towns", "Towns you serve", { hint: "Up to three, separated with commas. Delete any you don't cover and add the ones you most want work in." })}
-            {field("services", "Services you offer", { area: true, hint: "We filled this in from your Google listing and website, so check it. Delete anything you don't do, and add anything you do that's missing. One service per line, most important first. Every one of the 20 questions is built from this list, so a service you don't offer wastes questions." })}
+            <ServicesPicker items={services} onChange={(s) => { setServices(s); setConfirmed(false); }} />
+            <QuestionPreview services={services.filter((s) => s.on).map((s) => s.name)} towns={lines(form.towns || "")} />
             {field("website", "Website", { type: "url" })}
             {field("phone", "Phone", { type: "tel" })}
             {field("address", "Address")}
-            <button className="btn btn--primary btn--lg" disabled={busy}>{busy ? "Writing your questions…" : "Run my free audit →"}</button>
+            <label className="audit-check audit-confirm">
+              <input type="checkbox" required checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
+              <span><strong>These are the services I offer and the towns I cover.</strong> The report is only as good as this list.</span>
+            </label>
+            <button className="btn btn--primary btn--lg" disabled={busy || !confirmed || !services.some((s) => s.on)}>{busy ? "Writing your questions…" : "Run my free audit →"}</button>
             {working && <WorkingGauge {...working} />}
           </motion.form>
         )}

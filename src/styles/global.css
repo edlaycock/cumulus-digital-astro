@@ -4271,3 +4271,19 @@ h1.headline em,
 
 .audit-gauge--working { padding-top: .5rem; }
 .audit-gauge--working .acpb { width: 7rem; height: 7rem; font-size: 1.15rem; }
+
+/* Services picker on "Check your details" (components/ServicesPicker.tsx) */
+.svc-picker { border: 0; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.svc-picker legend { font-weight: 700; color: var(--lt-text); padding: 0; margin-bottom: .2rem; }
+.svc-picker__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.svc-chip { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .8rem; border: 1px solid var(--field-border); border-radius: 999px; cursor: pointer; color: var(--lt-muted); text-decoration: line-through; background: var(--white); }
+.svc-chip input { accent-color: var(--cyan); margin: 0; }
+.svc-chip--on { border-color: var(--cyan); background: var(--wash); color: var(--lt-text); text-decoration: none; font-weight: 600; }
+.svc-chip:focus-within { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.svc-picker__add { display: flex; gap: .5rem; }
+.svc-picker__add input { flex: 1; min-width: 0; padding: .7rem .9rem; border: 1px solid var(--field-border); border-radius: 10px; font: inherit; }
+.svc-picker__warn { color: var(--error); font-weight: 600; }
+.svc-preview { background: var(--grey-50); border-left: 3px solid var(--cyan-lt); border-radius: 8px; padding: .8rem 1rem; }
+.svc-preview ul { margin: .4rem 0 0; padding-left: 1.1rem; color: var(--lt-body); }
+.audit-confirm { background: var(--wash); border-radius: 10px; padding: .9rem 1rem; }
+.audit-card .btn--primary[disabled] { opacity: .45; cursor: not-allowed; }
