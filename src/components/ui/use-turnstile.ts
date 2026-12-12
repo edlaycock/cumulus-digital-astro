@@ -49,6 +49,13 @@ export function useTurnstile(siteKey?: string) {
   const ref = useRef<HTMLDivElement>(null);
   const widget = useRef<string | null>(null);
   const [failed, setFailed] = useState(false);
+  // Cloudflare wants a visible tick ("Verify you are human") before it gives a token.
+  const [asking, setAsking] = useState(false);
+  const askingNow = useRef(false);
+  const ask = (on: boolean) => {
+    askingNow.current = on;
+    setAsking(on);
+  };
 
   useEffect(() => {
     if (!siteKey || !ref.current) return;
@@ -61,8 +68,12 @@ export function useTurnstile(siteKey?: string) {
           sitekey: siteKey,
           size: ref.current.clientWidth < 300 ? 'compact' : 'flexible',
           'refresh-expired': 'auto',
-          callback: () => setFailed(false),
+          callback: () => {
+            setFailed(false);
+            ask(false);
+          },
           'error-callback': () => setFailed(true),
+          'before-interactive-callback': () => ask(true),
         });
         if (id === undefined || id === null) setFailed(true);
         else widget.current = id;
@@ -79,6 +90,8 @@ export function useTurnstile(siteKey?: string) {
     enabled: !!siteKey,
     ref,
     failed,
+    asking,
+    isAsking: () => askingNow.current,
     token: () => (widget.current && window.turnstile?.getResponse(widget.current)) || '',
     reset: () => {
       if (widget.current) window.turnstile?.reset(widget.current);
