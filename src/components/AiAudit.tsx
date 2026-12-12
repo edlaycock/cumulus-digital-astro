@@ -14,6 +14,7 @@ import VisibilityQuiz, { QuizHelp, gaps, QUIZ, type QuizAnswer, type QuizAnswers
 const API = (import.meta.env.PUBLIC_AUDIT_API_BASE || "").replace(/\/$/, "") + "/public/audit";
 const SITE_KEY = import.meta.env.PUBLIC_AUDIT_TURNSTILE_SITE_KEY || "";
 const TOKEN_WAIT_MS = 10000;
+const TICK_WAIT_MS = 90000; // time to notice the box and tick it
 const STORAGE_KEY = "cd_audit";
 const QUIZ_KEY = "cd_audit_quiz";
 const POLL_MS = 5000;
@@ -34,6 +35,7 @@ type Step = "find" | "confirm" | "manual" | "check" | "running" | "teaser" | "do
 
 const MESSAGES: Record<string, string> = {
   verification: "We couldn't confirm you're a person. Please refresh the page and try again.",
+  tick: "Please tick \"Verify you are human\" below, then press the button again.",
   ip_limit: "You've run three audits today. Please come back tomorrow.",
   daily_cap: "We've reached today's limit for free audits. Please try again tomorrow.",
   try_later: "Our AI checks are busy right now. Please try again in a few minutes.",
@@ -115,12 +117,19 @@ export default function AiAudit() {
 
   async function human(): Promise<string> {
     if (!turnstile.enabled) return "";
-    for (let waited = 0; waited < TOKEN_WAIT_MS; waited += 250) {
+    let shown = false;
+    for (let waited = 0; ; waited += 250) {
       const t = turnstile.token();
       if (t) { turnstile.reset(); return t; }
+      const asking = turnstile.isAsking();
+      if (asking && !shown) {
+        // Cloudflare wants a tick: bring the box into view and wait for it.
+        shown = true;
+        document.querySelector(".audit-turnstile")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      if (waited >= (asking ? TICK_WAIT_MS : TOKEN_WAIT_MS)) throw new ApiError(asking ? "tick" : "verification");
       await new Promise((r) => window.setTimeout(r, 250));
     }
-    throw new ApiError("verification");
   }
 
   async function run(fn: () => Promise<void>, task?: Working) {
@@ -423,7 +432,12 @@ export default function AiAudit() {
           </motion.div>
         )}
       </AnimatePresence>
-      {turnstile.enabled && <div ref={turnstile.ref} className="audit-turnstile" />}
+      {turnstile.enabled && (
+        <div className={"audit-turnstile" + (turnstile.asking ? " audit-turnstile--asking" : "")}>
+          {turnstile.asking && <p className="audit-turnstile__ask">Tick "Verify you are human" to continue.</p>}
+          <div ref={turnstile.ref} />
+        </div>
+      )}
     </div>
   );
 }

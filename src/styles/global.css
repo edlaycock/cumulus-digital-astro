@@ -4181,6 +4181,8 @@ h1.headline em,
 .audit-check { display: flex; gap: .6rem; align-items: flex-start; color: var(--lt-body); }
 .audit-check input { margin-top: .3rem; }
 .audit-turnstile { margin-top: 1rem; }
+.audit-turnstile--asking { padding: .8rem; border: 2px solid var(--cyan); border-radius: var(--radius-card); }
+.audit-turnstile__ask { margin: 0 0 .6rem; font-weight: 600; color: var(--lt-body); }
 .audit-privacy { margin-top: 2rem; color: var(--lt-muted); font-size: .9rem; }
 @media (prefers-reduced-motion: reduce) {
   .audit-progress > div { transition: none; }
