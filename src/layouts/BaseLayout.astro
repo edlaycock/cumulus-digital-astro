@@ -7,9 +7,15 @@ import StickyMobileCta from '../components/StickyMobileCta.astro';
 import {
   SITE_NAME,
   SITE_URL,
+  SITE_TAGLINE,
   EMAIL,
   PHONE_TEL,
   ADDRESS,
+  ALTERNATE_NAMES,
+  AREAS_SERVED,
+  SERVICES,
+  OPENING_HOURS,
+  BUSINESS_DESCRIPTION,
   COMPANY_LEGAL_NAME,
   COMPANY_NUMBER,
   FACEBOOK_URL,
@@ -26,11 +32,16 @@ const { title, description, ogImage = '/og-image.png' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE_URL);
 const ogImageUrl = new URL(ogImage, Astro.site ?? SITE_URL);
 
-const jsonLd = {
-  '@context': 'https://schema.org',
+const businessId = `${SITE_URL}/#business`;
+const business = {
   '@type': 'ProfessionalService',
+  '@id': businessId,
   name: SITE_NAME,
+  alternateName: ALTERNATE_NAMES,
   legalName: COMPANY_LEGAL_NAME,
+  description: BUSINESS_DESCRIPTION,
+  slogan: SITE_TAGLINE,
+  foundingDate: '2015',
   url: SITE_URL,
   logo: `${SITE_URL}/cumulus-logo.png`,
   image: `${SITE_URL}/og-image.png`,
@@ -46,8 +57,29 @@ const jsonLd = {
     addressRegion: ADDRESS.region,
     addressCountry: 'GB',
   },
-  areaServed: ['Surrey', 'Walton-on-Thames', 'Hersham', 'Esher', 'Weybridge', 'London', 'United Kingdom'],
+  areaServed: [...AREAS_SERVED, 'United Kingdom'],
+  knowsAbout: SERVICES,
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    opens: OPENING_HOURS.opens,
+    closes: OPENING_HOURS.closes,
+  },
   sameAs: [FACEBOOK_URL, LINKEDIN_URL],
+};
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    business,
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: SITE_NAME,
+      inLanguage: 'en-GB',
+      publisher: { '@id': businessId },
+    },
+  ],
 };
 ---
 

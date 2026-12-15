@@ -12,6 +12,8 @@ Cumulus Digital builds hand-coded, fast websites rather than templated ones, and
 - [AI SEO & AEO](https://cumulusdigital.co.uk/services/ai-seo/): Answer engine optimisation — getting businesses recommended by ChatGPT, Gemini and Perplexity and cited in Google's AI Overviews.
 - [AI for Business](https://cumulusdigital.co.uk/services/ai-automation/): Practical AI and bespoke AI automation for trades and small businesses, from voice-note quoting to invoice chasing. Built by the team behind YourTradeQuotes.
 - [Google Ads](https://cumulusdigital.co.uk/services/google-ads/): Search, Shopping, Performance Max and remarketing management.
+- [Branding](https://cumulusdigital.co.uk/services/#branding): Logos, brand identity and tone of voice.
+- [Strategy & Consulting](https://cumulusdigital.co.uk/services/#strategy): Digital marketing strategy and consulting for small businesses.
 - [Travel Industry](https://cumulusdigital.co.uk/services/travel-industry/): Websites and marketing for travel companies, built on 25 years of trade experience.
 - [Trades & Construction](https://cumulusdigital.co.uk/services/trades/): Websites and lead generation for tradespeople and construction firms.
 
@@ -34,9 +36,12 @@ Cumulus Digital builds hand-coded, fast websites rather than templated ones, and
 
 ## Facts
 
+- Also known as: Cumulus Digital Limited
 - Based in: Hersham, Walton-on-Thames, Surrey, UK
 - Founded: 2015 (Cumulus Digital Limited, Companies House 09893216)
-- Serves: Surrey, the South East and UK-wide for AI SEO work
+- Areas served: Walton-on-Thames, Hersham, Weybridge, Esher, Surrey and London; UK-wide for AI SEO work
+- Services: web design, web development, branding, SEO, AI SEO & AEO, Google Ads, AI for business, digital marketing, strategy & consulting
+- Opening hours: Monday to Friday, 09:00 to 17:30; closed Saturday and Sunday
 - Phone: 020 8050 4754
 - Email: info@cumulusdigital.co.uk
 - Facebook: https://www.facebook.com/997169053672137
