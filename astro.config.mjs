@@ -6,6 +6,8 @@ import { existsSync } from 'node:fs';
 
 // lastmod for each sitemap URL: the newest commit touching the page's own
 // source or the shared files whose text and schema appear on every page.
+// --first-parent follows main's own history, so a change made on a branch is
+// dated when its merge reached main, not when it was committed on the branch.
 // A shallow clone can't date files correctly, so it emits no lastmod at all.
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 // Vercel builds from a shallow clone, so try to fetch the rest of the history first.
@@ -48,7 +50,7 @@ function lastmod(url) {
   if (!fullHistory) return undefined;
   const own = sourcesFor(new URL(url).pathname);
   if (!own.length) return undefined;
-  try { return git('log', '-1', '--format=%cI', '--', ...own, ...SHARED) || undefined; } catch (e) {
+  try { return git('log', '-1', '--first-parent', '--format=%cI', '--', ...own, ...SHARED) || undefined; } catch (e) {
     say('no date for', url, String(e && (e.stderr || e.message) || e).trim());
     return undefined;
   }
