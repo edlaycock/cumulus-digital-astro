@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 
 // lastmod for each sitemap URL: the newest commit touching the page's own
@@ -19,12 +19,16 @@ const fullHistory = (() => {
     const shallow = git('rev-parse', '--is-shallow-repository');
     say('shallow:', shallow, 'commits:', git('rev-list', '--count', 'HEAD'));
     if (shallow === 'false') return true;
-    git('fetch', '--unshallow', '--quiet');
+    say('remotes:', git('remote', '-v').replace(/\/\/[^@/]+@/g, '//***@') || '(none)');
+    const fetch = spawnSync('git', ['fetch', '--unshallow'], { encoding: 'utf8' });
+    say('git fetch --unshallow exit', fetch.status, 'stderr:', (fetch.stderr || '').trim() || '(empty)',
+      fetch.error ? 'spawn error: ' + fetch.error.message : '');
     const after = git('rev-parse', '--is-shallow-repository');
     say('after unshallow, shallow:', after, 'commits:', git('rev-list', '--count', 'HEAD'));
+    if (after !== 'false') say('giving up: the clone is still shallow after the fetch above, so no lastmod dates');
     return after === 'false';
   } catch (e) {
-    say('no dates, git failed:', String(e && (e.stderr || e.message) || e).trim());
+    say('giving up, no lastmod dates: git failed:', String(e && (e.stderr || e.message) || e).trim());
     return false;
   }
 })();
