@@ -8,8 +8,13 @@ import { existsSync } from 'node:fs';
 // source or the shared files whose text and schema appear on every page.
 // A shallow clone can't date files correctly, so it emits no lastmod at all.
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
+// Vercel builds from a shallow clone, so try to fetch the rest of the history first.
 const fullHistory = (() => {
-  try { return git('rev-parse', '--is-shallow-repository') === 'false'; } catch { return false; }
+  try {
+    if (git('rev-parse', '--is-shallow-repository') === 'false') return true;
+    git('fetch', '--unshallow', '--quiet');
+    return git('rev-parse', '--is-shallow-repository') === 'false';
+  } catch { return false; }
 })();
 const SHARED = ['src/layouts/BaseLayout.astro', 'src/components/Footer.astro', 'src/consts.ts'];
 function sourcesFor(path) {
