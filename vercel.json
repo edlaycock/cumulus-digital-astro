@@ -562,6 +562,26 @@
       "statusCode": 301
     },
     {
+      "source": "/2020/08/18/automation-nation-whose-job-is-next",
+      "destination": "/services/ai-automation/",
+      "statusCode": 301
+    },
+    {
+      "source": "/2020/08/18/automation-nation-whose-job-is-next/",
+      "destination": "/services/ai-automation/",
+      "statusCode": 301
+    },
+    {
+      "source": "/2018/12/19/few-reasons-why-you-should-choose-us",
+      "destination": "/about/",
+      "statusCode": 301
+    },
+    {
+      "source": "/2018/12/19/few-reasons-why-you-should-choose-us/",
+      "destination": "/about/",
+      "statusCode": 301
+    },
+    {
       "source": "/:year(\\d{4})/:rest*",
       "destination": "/blog/",
       "statusCode": 301
