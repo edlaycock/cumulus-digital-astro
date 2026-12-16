@@ -9,12 +9,24 @@ import { existsSync } from 'node:fs';
 // A shallow clone can't date files correctly, so it emits no lastmod at all.
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 // Vercel builds from a shallow clone, so try to fetch the rest of the history first.
+// Each step is logged with a [sitemap-dates] prefix so the build log shows why
+// dates are present or missing.
+const say = (...m) => console.log('[sitemap-dates]', ...m);
 const fullHistory = (() => {
+  say('cwd', process.cwd(), '.git exists:', existsSync('.git'), 'VERCEL_DEEP_CLONE:', process.env.VERCEL_DEEP_CLONE);
   try {
-    if (git('rev-parse', '--is-shallow-repository') === 'false') return true;
+    say('git', git('--version'));
+    const shallow = git('rev-parse', '--is-shallow-repository');
+    say('shallow:', shallow, 'commits:', git('rev-list', '--count', 'HEAD'));
+    if (shallow === 'false') return true;
     git('fetch', '--unshallow', '--quiet');
-    return git('rev-parse', '--is-shallow-repository') === 'false';
-  } catch { return false; }
+    const after = git('rev-parse', '--is-shallow-repository');
+    say('after unshallow, shallow:', after, 'commits:', git('rev-list', '--count', 'HEAD'));
+    return after === 'false';
+  } catch (e) {
+    say('no dates, git failed:', String(e && (e.stderr || e.message) || e).trim());
+    return false;
+  }
 })();
 const SHARED = ['src/layouts/BaseLayout.astro', 'src/components/Footer.astro', 'src/consts.ts'];
 function sourcesFor(path) {
@@ -32,8 +44,12 @@ function lastmod(url) {
   if (!fullHistory) return undefined;
   const own = sourcesFor(new URL(url).pathname);
   if (!own.length) return undefined;
-  try { return git('log', '-1', '--format=%cI', '--', ...own, ...SHARED) || undefined; } catch { return undefined; }
+  try { return git('log', '-1', '--format=%cI', '--', ...own, ...SHARED) || undefined; } catch (e) {
+    say('no date for', url, String(e && (e.stderr || e.message) || e).trim());
+    return undefined;
+  }
 }
+if (fullHistory) say('sample: / ->', lastmod('https://cumulusdigital.co.uk/'), '| /terms-conditions/ ->', lastmod('https://cumulusdigital.co.uk/terms-conditions/'));
 
 export default defineConfig({
   site: 'https://cumulusdigital.co.uk',
