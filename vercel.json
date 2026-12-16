@@ -4,147 +4,592 @@
     {
       "source": "/work/ja-resorts-holidays",
       "destination": "/work/just-all-inclusive/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/work/ja-resorts-holidays/",
+      "destination": "/work/just-all-inclusive/",
+      "statusCode": 301
     },
     {
       "source": "/sitemap.xml",
       "destination": "/sitemap-index.xml",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/sitemap.xml/",
+      "destination": "/sitemap-index.xml",
+      "statusCode": 301
     },
     {
       "source": "/website-design-woking",
       "destination": "/web-design-woking/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/website-design-woking/",
+      "destination": "/web-design-woking/",
+      "statusCode": 301
     },
     {
       "source": "/project/gallery-one-reigate",
       "destination": "/work/the-gallery-tetbury/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/project/gallery-one-reigate/",
+      "destination": "/work/the-gallery-tetbury/",
+      "statusCode": 301
     },
     {
       "source": "/project/abu-dhabi-holidays",
       "destination": "/work/abu-dhabi-holidays/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/project/abu-dhabi-holidays/",
+      "destination": "/work/abu-dhabi-holidays/",
+      "statusCode": 301
     },
     {
       "source": "/project/ja-resorts-holidays",
       "destination": "/work/just-all-inclusive/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/project/ja-resorts-holidays/",
+      "destination": "/work/just-all-inclusive/",
+      "statusCode": 301
     },
     {
       "source": "/project/omega-executive-travel",
       "destination": "/work/omega-executive-travel/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/project/omega-executive-travel/",
+      "destination": "/work/omega-executive-travel/",
+      "statusCode": 301
     },
     {
       "source": "/project/ag-edwards-son-demolition",
       "destination": "/work/ag-edwards-son-demolition/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/project/ag-edwards-son-demolition/",
+      "destination": "/work/ag-edwards-son-demolition/",
+      "statusCode": 301
     },
     {
       "source": "/project/:slug",
       "destination": "/work/:slug/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/project/:slug/",
+      "destination": "/work/:slug/",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-services/website-design/website-designer-in-hersham",
+      "destination": "/web-design-hersham/",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-services/website-design/website-designer-in-hersham/",
+      "destination": "/web-design-hersham/",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-services/website-design/website-designer-in-walton-on-thames",
+      "destination": "/web-design-hersham/",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-services/website-design/website-designer-in-walton-on-thames/",
+      "destination": "/web-design-hersham/",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-services/website-design/website-designer-in-esher",
+      "destination": "/web-design-in-surrey/",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-services/website-design/website-designer-in-esher/",
+      "destination": "/web-design-in-surrey/",
+      "statusCode": 301
     },
     {
       "source": "/our-services/travel-industry-specialists",
       "destination": "/services/travel-industry/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/our-services/travel-industry-specialists/",
+      "destination": "/services/travel-industry/",
+      "statusCode": 301
     },
     {
       "source": "/our-services/design-development",
       "destination": "/services/web-development/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/our-services/design-development/",
+      "destination": "/services/web-development/",
+      "statusCode": 301
     },
     {
       "source": "/our-services/digital-marketing",
       "destination": "/services/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/our-services/digital-marketing/",
+      "destination": "/services/",
+      "statusCode": 301
     },
     {
       "source": "/our-services/website-design/website-maintenance",
       "destination": "/services/web-development/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/our-services/website-design/website-maintenance/",
+      "destination": "/services/web-development/",
+      "statusCode": 301
     },
     {
       "source": "/our-services/website-design/:rest*",
       "destination": "/services/web-design/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/our-services/website-design/:rest*/",
+      "destination": "/services/web-design/",
+      "statusCode": 301
     },
     {
       "source": "/our-services/website-design",
       "destination": "/services/web-design/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/our-services/website-design/",
+      "destination": "/services/web-design/",
+      "statusCode": 301
     },
     {
       "source": "/our-services/:rest*",
       "destination": "/services/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/our-services/:rest*/",
+      "destination": "/services/",
+      "statusCode": 301
     },
     {
       "source": "/our-services",
       "destination": "/services/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/our-services/",
+      "destination": "/services/",
+      "statusCode": 301
     },
     {
       "source": "/web-design-agency-near-me",
       "destination": "/services/web-design/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/web-design-agency-near-me/",
+      "destination": "/services/web-design/",
+      "statusCode": 301
     },
     {
       "source": "/our-past-work",
       "destination": "/work/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/our-past-work/",
+      "destination": "/work/",
+      "statusCode": 301
     },
     {
       "source": "/about-us",
       "destination": "/about/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/about-us/",
+      "destination": "/about/",
+      "statusCode": 301
     },
     {
       "source": "/contact-us",
       "destination": "/contact/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/contact-us/",
+      "destination": "/contact/",
+      "statusCode": 301
     },
     {
       "source": "/privacy-policy-2",
       "destination": "/privacy/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/privacy-policy-2/",
+      "destination": "/privacy/",
+      "statusCode": 301
     },
     {
       "source": "/thank-you-page",
       "destination": "/thank-you/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/thank-you-page/",
+      "destination": "/thank-you/",
+      "statusCode": 301
     },
     {
       "source": "/elmbridge-digital-high-street-fund",
       "destination": "/about/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/elmbridge-digital-high-street-fund/",
+      "destination": "/about/",
+      "statusCode": 301
     },
     {
       "source": "/category/:slug*",
       "destination": "/services/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/category/:slug*/",
+      "destination": "/services/",
+      "statusCode": 301
     },
     {
       "source": "/tag/:slug*",
       "destination": "/services/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/tag/:slug*/",
+      "destination": "/services/",
+      "statusCode": 301
     },
     {
       "source": "/project_category/:slug*",
       "destination": "/work/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/project_category/:slug*/",
+      "destination": "/work/",
+      "statusCode": 301
     },
     {
       "source": "/layout_category/:slug*",
       "destination": "/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/layout_category/:slug*/",
+      "destination": "/",
+      "statusCode": 301
     },
     {
       "source": "/services/website-design",
       "destination": "/services/web-design/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/services/website-design/",
+      "destination": "/services/web-design/",
+      "statusCode": 301
+    },
+    {
+      "source": "/portfolios/ja-resorts-holidays",
+      "destination": "/work/just-all-inclusive/",
+      "statusCode": 301
+    },
+    {
+      "source": "/portfolios/ja-resorts-holidays/",
+      "destination": "/work/just-all-inclusive/",
+      "statusCode": 301
+    },
+    {
+      "source": "/portfolios/gallery-one-reigate",
+      "destination": "/work/the-gallery-tetbury/",
+      "statusCode": 301
+    },
+    {
+      "source": "/portfolios/gallery-one-reigate/",
+      "destination": "/work/the-gallery-tetbury/",
+      "statusCode": 301
+    },
+    {
+      "source": "/portfolios/gor",
+      "destination": "/work/the-gallery-tetbury/",
+      "statusCode": 301
+    },
+    {
+      "source": "/portfolios/gor/",
+      "destination": "/work/the-gallery-tetbury/",
+      "statusCode": 301
+    },
+    {
+      "source": "/portfolios/pengilly-landscaping",
+      "destination": "/work/pengilly-landscapes/",
+      "statusCode": 301
+    },
+    {
+      "source": "/portfolios/pengilly-landscaping/",
+      "destination": "/work/pengilly-landscapes/",
+      "statusCode": 301
+    },
+    {
+      "source": "/portfolios/:slug",
+      "destination": "/work/:slug/",
+      "statusCode": 301
+    },
+    {
+      "source": "/portfolios/:slug/",
+      "destination": "/work/:slug/",
+      "statusCode": 301
+    },
+    {
+      "source": "/portfolios",
+      "destination": "/work/",
+      "statusCode": 301
+    },
+    {
+      "source": "/portfolios/",
+      "destination": "/work/",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-work",
+      "destination": "/work/",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-work/",
+      "destination": "/work/",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-pricing",
+      "destination": "/services/",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-pricing/",
+      "destination": "/services/",
+      "statusCode": 301
+    },
+    {
+      "source": "/pricing",
+      "destination": "/services/",
+      "statusCode": 301
+    },
+    {
+      "source": "/pricing/",
+      "destination": "/services/",
+      "statusCode": 301
+    },
+    {
+      "source": "/pricing-2",
+      "destination": "/services/",
+      "statusCode": 301
+    },
+    {
+      "source": "/pricing-2/",
+      "destination": "/services/",
+      "statusCode": 301
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "/privacy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/privacy-policy/",
+      "destination": "/privacy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/enquiry-form",
+      "destination": "/contact/",
+      "statusCode": 301
+    },
+    {
+      "source": "/enquiry-form/",
+      "destination": "/contact/",
+      "statusCode": 301
+    },
+    {
+      "source": "/author/:slug*",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/author/:slug*/",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/design-development",
+      "destination": "/services/web-development/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/design-development/",
+      "destination": "/services/web-development/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/digital-marketing",
+      "destination": "/services/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/digital-marketing/",
+      "destination": "/services/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/travel-industry-specialists",
+      "destination": "/services/travel-industry/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/travel-industry-specialists/",
+      "destination": "/services/travel-industry/",
+      "statusCode": 301
+    },
+    {
+      "source": "/automation-nation-whose-job-is-next",
+      "destination": "/services/ai-automation/",
+      "statusCode": 301
+    },
+    {
+      "source": "/automation-nation-whose-job-is-next/",
+      "destination": "/services/ai-automation/",
+      "statusCode": 301
+    },
+    {
+      "source": "/business-shaped-solutions",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/business-shaped-solutions/",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/delivering-what-consumers-really-value",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/delivering-what-consumers-really-value/",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/few-reasons-why-you-should-choose-us",
+      "destination": "/about/",
+      "statusCode": 301
+    },
+    {
+      "source": "/few-reasons-why-you-should-choose-us/",
+      "destination": "/about/",
+      "statusCode": 301
+    },
+    {
+      "source": "/strategy-in-digital-marketing-company",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/strategy-in-digital-marketing-company/",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/strategy-is-at-the-heart-of-what-we-do",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/strategy-is-at-the-heart-of-what-we-do/",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/when-sustainability-requires-change",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/when-sustainability-requires-change/",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/uncategorized/:slug*",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/uncategorized/:slug*/",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/2020/08/18/automation-nation-whose-job-is-next",
+      "destination": "/services/ai-automation/",
+      "statusCode": 301
+    },
+    {
+      "source": "/2020/08/18/automation-nation-whose-job-is-next/",
+      "destination": "/services/ai-automation/",
+      "statusCode": 301
+    },
+    {
+      "source": "/2018/12/19/few-reasons-why-you-should-choose-us",
+      "destination": "/about/",
+      "statusCode": 301
+    },
+    {
+      "source": "/2018/12/19/few-reasons-why-you-should-choose-us/",
+      "destination": "/about/",
+      "statusCode": 301
+    },
+    {
+      "source": "/:year(\\d{4})/:rest*",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/:year(\\d{4})/:rest*/",
+      "destination": "/blog/",
+      "statusCode": 301
     }
   ]
 }
