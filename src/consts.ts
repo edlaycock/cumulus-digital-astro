@@ -8,8 +8,7 @@ export const EMAIL = 'info@cumulusdigital.co.uk';
 export const PHONE_DISPLAY = '020 8050 4754';
 export const PHONE_TEL = '+442080504754';
 
-// Area only. The business is run from a home address, so the street and
-// postcode must not go in schema (Ed, 15 Dec 2026).
+// Locality only: no street address or postcode in schema.
 export const ADDRESS = {
   locality: 'Hersham, Walton-on-Thames',
   region: 'Surrey',

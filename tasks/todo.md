@@ -215,6 +215,12 @@ Confirmed by Ed on 22 Dec 2026:
 - [x] Screenshots at 1440px and 390px: service cards, `/services/` and footer show no layout breaks or sideways scrolling.
 - [x] `astro.config.mjs`: the history fetch stops after 30 seconds and its logged error hides credentials. A refused and a hung fetch both still built 71 pages, without `lastmod` dates.
 - [x] Independent review of `b556d20` found no blockers. Two follow-ups done: `llms.txt` no longer states weekend closure, and the address comment in `src/consts.ts` now covers schema only.
-- [ ] Vercel preview passes on the final commit, then squash merge.
-- [ ] Confirm the production deployment and spot-check the redirects.
-- [ ] Confirm the live homepage and service pages return 200 with the new schema.
+- [x] Vercel preview passed on the final commit; squash merged as `e76bd3e`.
+- [x] Production deployment succeeded; 12 redirects checked, each a single 301 to a page that returns 200.
+- [x] Live checks passed: all 70 sitemap pages return 200 with the new schema.
+
+### Follow-up wording (2026-12-22)
+
+- [x] About page meta description leads with web design.
+- [x] The SEO service is titled "SEO" on the homepage card, `/services/`, the contact form options and `llms-full.txt`. URLs and anchors are unchanged.
+- [ ] Merge and confirm the new wording live.
