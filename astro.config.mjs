@@ -22,8 +22,8 @@ const fullHistory = (() => {
     say('shallow:', shallow, 'commits:', git('rev-list', '--count', 'HEAD'));
     if (shallow === 'false') return true;
     say('remotes:', git('remote', '-v').replace(/\/\/[^@/]+@/g, '//***@') || '(none)');
-    const fetch = spawnSync('git', ['fetch', '--unshallow'], { encoding: 'utf8' });
-    say('git fetch --unshallow exit', fetch.status, 'stderr:', (fetch.stderr || '').trim() || '(empty)',
+    const fetch = spawnSync('git', ['fetch', '--unshallow'], { encoding: 'utf8', timeout: 30000 });
+    say('git fetch --unshallow exit', fetch.status, 'stderr:', (fetch.stderr || '').replace(/\/\/[^@/]+@/g, '//***@').trim() || '(empty)',
       fetch.error ? 'spawn error: ' + fetch.error.message : '');
     const after = git('rev-parse', '--is-shallow-repository');
     say('after unshallow, shallow:', after, 'commits:', git('rev-list', '--count', 'HEAD'));
