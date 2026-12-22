@@ -221,6 +221,6 @@ Confirmed by Ed on 22 Dec 2026:
 
 ### Follow-up wording (2026-12-22)
 
-- [x] About page meta description leads with web design.
+- [x] About page meta description and opening line lead with web design.
 - [x] The SEO service is titled "SEO" on the homepage card, `/services/`, the contact form options and `llms-full.txt`. URLs and anchors are unchanged.
 - [ ] Merge and confirm the new wording live.
