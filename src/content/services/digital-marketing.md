@@ -1,5 +1,5 @@
 ---
-title: Digital Marketing & SEO
+title: SEO
 order: 4
 href: /services/seo/
 iconPath: "M24 8a16 16 0 1 0 0 32 16 16 0 0 0 0-32zM24 8Q36 24 24 40M24 8Q12 24 24 40M8 24h32"
