@@ -198,3 +198,21 @@ Ten fixes from the audit of `main` at `5ea11d7`, checked with Playwright and axe
 - [x] The globe stops turning on its own after 5 seconds; dragging still works, and with reduced motion it never turns. With reduced motion the send spinner doesn't spin either.
 - [x] Results: axe found 0 violations on `/contact/` (default and error states). On `/` it found one existing `heading-order` issue in the footer `h4`, which this work didn't touch. No sideways scrolling at 320 or 390px on `/contact/`, `/` or `/about/`. The only console error was the deliberately mocked 500.
 - [ ] Follow-up: regenerate the design-system contact form specimen so it picks up the new border, focus and error colours.
+
+## AI visibility release, PR #134 (2026-12-22)
+
+Confirmed by Ed on 22 Dec 2026:
+
+- Cumulus is a website design company first; software is secondary and is not used in schema, metadata or `llms.txt` as the business type.
+- Opening hours are Monday to Friday, 09:00 to 17:30. Founded 2015.
+- The 22 December AI visibility baseline is locked.
+
+- [x] Merge current `main`; `terms-conditions.astro` matches `main` exactly.
+- [x] One list of eight services in `src/consts.ts`, web design first, feeding the schema. Footer, service cards and `llms.txt` follow the same order.
+- [x] Schema: contact point and a service catalogue added; each service links back to the business. Unconfirmed alternate name and slogan removed. Area only, no street address or postcode.
+- [x] `npm run build` passes with 71 pages; the sitemap has 70 URLs.
+- [x] JSON-LD parses on every page, catalogue URLs resolve, and all 85 FAQ answers are visible on their pages.
+- [x] Screenshots at 1440px and 390px: service cards, `/services/` and footer show no layout breaks or sideways scrolling.
+- [x] `astro.config.mjs`: the history fetch stops after 30 seconds and its logged error hides credentials. A refused and a hung fetch both still built 71 pages, without `lastmod` dates.
+- [ ] Check the Vercel preview, then merge.
+- [ ] Confirm the live homepage and service pages return 200 with the new schema.

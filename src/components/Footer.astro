@@ -43,13 +43,13 @@ const year = new Date().getFullYear();
     <nav class="footer-nav" aria-label="Footer">
       <div class="footer-col">
         <h4>Services</h4>
-        <a href="/services/#branding">Branding</a>
         <a href="/services/web-design/">Web Design</a>
         <a href="/services/web-development/">Web Development</a>
+        <a href="/services/#branding">Branding</a>
         <a href="/services/seo/">SEO</a>
         <a href="/services/ai-seo/">AI SEO &amp; AEO</a>
-        <a href="/services/ai-automation/">AI for Business</a>
         <a href="/services/google-ads/">Google Ads</a>
+        <a href="/services/ai-automation/">AI for Business</a>
         <a href="/services/#strategy">Strategy &amp; Consulting</a>
       </div>
       <div class="footer-col">
@@ -69,7 +69,7 @@ const year = new Date().getFullYear();
         <a href={`tel:${PHONE_TEL}`}>{PHONE_DISPLAY}</a>
         <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
         <p class="footer-address">Based in Hersham, Walton-on-Thames. Serving {areas}.</p>
-        <p class="footer-address">Open {OPENING_HOURS.days}, 9:00am to 5:30pm.</p>
+        <p class="footer-address">Open {OPENING_HOURS.days}, {OPENING_HOURS.display}.</p>
       </div>
     </nav>
   </div>

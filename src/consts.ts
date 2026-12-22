@@ -15,28 +15,72 @@ export const ADDRESS = {
   region: 'Surrey',
 };
 
-// Confirmed facts (Cumulus Rank & Reporting, project 12, confirmed by Ed on
-// 15 Dec 2026). The schema, the footer and llms.txt all read these, so what
-// AI assistants are told stays the same everywhere.
-export const ALTERNATE_NAMES = ['Cumulus Digital Limited'];
+// Schema, footer and llms-full.txt read these facts. public/llms.txt is
+// hand-maintained and must be kept in step.
+export const BUSINESS_ID = `${SITE_URL}/#business`;
+export const FOUNDING_YEAR = '2015';
 export const AREAS_SERVED = ['Walton-on-Thames', 'Hersham', 'Weybridge', 'Esher', 'Surrey', 'London'];
+// Web design first, always (Ed, 22 Dec 2026).
 export const SERVICES = [
-  'Web design',
-  'Web development',
-  'Branding',
-  'SEO',
-  'AI SEO & AEO',
-  'Google Ads',
-  'AI for business',
-  'Digital marketing',
-  'Strategy & consulting',
+  {
+    name: 'Web Design',
+    path: '/services/web-design/',
+    description:
+      'Bespoke, conversion-focused website design for businesses in Surrey and the South East.',
+  },
+  {
+    name: 'Web Development',
+    path: '/services/web-development/',
+    description:
+      'Hand-built, fast, accessible websites and web applications developed in Surrey.',
+  },
+  {
+    name: 'Branding',
+    path: '/services/#branding',
+    description:
+      'Full brand identity — logo, colour, type, tone — built to reflect who you are and win the customers you want.',
+  },
+  {
+    name: 'SEO',
+    path: '/services/seo/',
+    description:
+      'Local, technical and content search engine optimisation for Surrey businesses.',
+  },
+  {
+    name: 'AI SEO & AEO',
+    path: '/services/ai-seo/',
+    description:
+      'Getting businesses recommended by ChatGPT, Gemini and Perplexity and cited in Google’s AI Overviews.',
+  },
+  {
+    name: 'Google Ads',
+    path: '/services/google-ads/',
+    description:
+      'Search, Shopping, Performance Max and remarketing campaign management for Surrey businesses.',
+  },
+  {
+    name: 'AI for Business',
+    path: '/services/ai-automation/',
+    description:
+      'Practical AI for small firms: setting up everyday AI tools and building bespoke AI automation systems for quoting, enquiries, scheduling and invoice chasing.',
+  },
+  {
+    name: 'Strategy & Consulting',
+    path: '/services/#strategy',
+    description:
+      'Digital advisory for CEOs and business owners navigating transformation — clear direction, practical steps.',
+  },
 ];
-export const OPENING_HOURS = { days: 'Monday to Friday', opens: '09:00', closes: '17:30' };
+export const OPENING_HOURS = {
+  days: 'Monday to Friday',
+  opens: '09:00',
+  closes: '17:30',
+  display: '9:00am to 5:30pm',
+};
 export const BUSINESS_DESCRIPTION =
-  'Cumulus Digital is a web design and digital marketing agency in Hersham, Walton-on-Thames, ' +
+  'Cumulus Digital is a website design company based in Hersham, Walton-on-Thames, Surrey, ' +
   'serving businesses in Weybridge, Esher, across Surrey and in London. Services: web design, ' +
-  'web development, branding, SEO, AI SEO & AEO, Google Ads, AI for business, digital marketing, ' +
-  'and strategy & consulting.';
+  'web development, branding, SEO, AI SEO & AEO, Google Ads, AI for Business, and strategy & consulting.';
 
 export const COMPANY_LEGAL_NAME = 'Cumulus Digital Limited';
 export const COMPANY_NUMBER = '09893216';
@@ -76,8 +120,8 @@ export const NAV_LINKS = [
       { href: '/services/web-development/', label: 'Web Development' },
       { href: '/services/seo/', label: 'SEO' },
       { href: '/services/ai-seo/', label: 'AI SEO & AEO' },
-      { href: '/services/ai-automation/', label: 'AI for Business' },
       { href: '/services/google-ads/', label: 'Google Ads' },
+      { href: '/services/ai-automation/', label: 'AI for Business' },
       { href: '/ai-visibility-audit/', label: 'Free AI visibility check' },
     ],
   },

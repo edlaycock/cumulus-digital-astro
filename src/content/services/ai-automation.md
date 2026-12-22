@@ -1,6 +1,6 @@
 ---
 title: AI for Business
-order: 5.5
+order: 6.5
 href: /services/ai-automation/
 iconPath: "M14 10h20v28H14zM19 17h10M19 23h10M19 29h6M34 18h6M34 24h6M8 18h6M8 24h6"
 summary: "Practical AI for trades and small businesses: quoting from a voice note, chasing invoices, answering missed calls, and bespoke systems built around how you work."

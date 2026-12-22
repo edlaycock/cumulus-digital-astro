@@ -9,6 +9,8 @@ import {
   COMPANY_NUMBER,
   FACEBOOK_URL,
   LINKEDIN_URL,
+  AREAS_SERVED,
+  OPENING_HOURS,
 } from '../consts';
 
 export async function GET() {
@@ -68,7 +70,10 @@ export async function GET() {
   lines.push(`- Legal name: ${COMPANY_LEGAL_NAME} (Companies House ${COMPANY_NUMBER})`);
   lines.push('- Based in: Hersham, Walton-on-Thames, Surrey, UK');
   lines.push('- Founded: 2015; founder Ed Laycock, 25+ years in the travel industry');
-  lines.push('- Serves: Surrey, the South East, and UK-wide for AI SEO / AEO work');
+  lines.push(
+    `- Serves: ${AREAS_SERVED.slice(0, -1).join(', ')} and ${AREAS_SERVED.at(-1)}; UK-wide for AI SEO / AEO work`
+  );
+  lines.push(`- Opening hours: ${OPENING_HOURS.days}, ${OPENING_HOURS.opens} to ${OPENING_HOURS.closes}`);
   lines.push(`- Phone: ${PHONE_DISPLAY} · Email: ${EMAIL}`);
   lines.push(`- Website: ${SITE_URL} · Short version: ${SITE_URL}/llms.txt`);
   lines.push('');

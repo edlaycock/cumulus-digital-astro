@@ -7,11 +7,11 @@ import StickyMobileCta from '../components/StickyMobileCta.astro';
 import {
   SITE_NAME,
   SITE_URL,
-  SITE_TAGLINE,
   EMAIL,
   PHONE_TEL,
   ADDRESS,
-  ALTERNATE_NAMES,
+  BUSINESS_ID,
+  FOUNDING_YEAR,
   AREAS_SERVED,
   SERVICES,
   OPENING_HOURS,
@@ -32,21 +32,43 @@ const { title, description, ogImage = '/og-image.png' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE_URL);
 const ogImageUrl = new URL(ogImage, Astro.site ?? SITE_URL);
 
-const businessId = `${SITE_URL}/#business`;
+// Services with their own page share an @id with that page's ServiceSchema;
+// Branding and Strategy are sections of the services hub, so their anchor is the @id.
+const serviceOffers = SERVICES.map(({ name, path, description }) => {
+  const url = `${SITE_URL}${path}`;
+  return {
+    '@type': 'Offer',
+    itemOffered: {
+      '@type': 'Service',
+      '@id': path.includes('#') ? url : `${url}#service`,
+      name,
+      description,
+      url,
+      provider: { '@id': BUSINESS_ID },
+    },
+  };
+});
+
 const business = {
   '@type': 'ProfessionalService',
-  '@id': businessId,
+  '@id': BUSINESS_ID,
   name: SITE_NAME,
-  alternateName: ALTERNATE_NAMES,
   legalName: COMPANY_LEGAL_NAME,
   description: BUSINESS_DESCRIPTION,
-  slogan: SITE_TAGLINE,
-  foundingDate: '2015',
+  foundingDate: FOUNDING_YEAR,
   url: SITE_URL,
   logo: `${SITE_URL}/cumulus-logo.png`,
   image: `${SITE_URL}/og-image.png`,
   telephone: PHONE_TEL,
   email: EMAIL,
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'customer service',
+    telephone: PHONE_TEL,
+    email: EMAIL,
+    areaServed: 'GB',
+    availableLanguage: 'en',
+  },
   identifier: COMPANY_NUMBER,
   founder: { '@type': 'Person', name: 'Ed Laycock' },
   /* area only, deliberately no street address or postcode — the business
@@ -58,12 +80,17 @@ const business = {
     addressCountry: 'GB',
   },
   areaServed: [...AREAS_SERVED, 'United Kingdom'],
-  knowsAbout: SERVICES,
+  knowsAbout: SERVICES.map((s) => s.name),
   openingHoursSpecification: {
     '@type': 'OpeningHoursSpecification',
     dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
     opens: OPENING_HOURS.opens,
     closes: OPENING_HOURS.closes,
+  },
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Services',
+    itemListElement: serviceOffers,
   },
   sameAs: [FACEBOOK_URL, LINKEDIN_URL],
 };
@@ -77,7 +104,7 @@ const jsonLd = {
       url: SITE_URL,
       name: SITE_NAME,
       inLanguage: 'en-GB',
-      publisher: { '@id': businessId },
+      publisher: { '@id': BUSINESS_ID },
     },
   ],
 };
