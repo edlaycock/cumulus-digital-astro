@@ -9,7 +9,7 @@ export const PHONE_DISPLAY = '020 8050 4754';
 export const PHONE_TEL = '+442080504754';
 
 // Area only. The business is run from a home address, so the street and
-// postcode are never published (Ed, 15 Dec 2026), in schema or page text.
+// postcode must not go in schema (Ed, 15 Dec 2026).
 export const ADDRESS = {
   locality: 'Hersham, Walton-on-Thames',
   region: 'Surrey',

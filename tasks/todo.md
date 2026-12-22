@@ -214,5 +214,7 @@ Confirmed by Ed on 22 Dec 2026:
 - [x] JSON-LD parses on every page, catalogue URLs resolve, and all 85 FAQ answers are visible on their pages.
 - [x] Screenshots at 1440px and 390px: service cards, `/services/` and footer show no layout breaks or sideways scrolling.
 - [x] `astro.config.mjs`: the history fetch stops after 30 seconds and its logged error hides credentials. A refused and a hung fetch both still built 71 pages, without `lastmod` dates.
-- [ ] Check the Vercel preview, then merge.
+- [x] Independent review of `b556d20` found no blockers. Two follow-ups done: `llms.txt` no longer states weekend closure, and the address comment in `src/consts.ts` now covers schema only.
+- [ ] Vercel preview passes on the final commit, then squash merge.
+- [ ] Confirm the production deployment and spot-check the redirects.
 - [ ] Confirm the live homepage and service pages return 200 with the new schema.
