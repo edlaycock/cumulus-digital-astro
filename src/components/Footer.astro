@@ -9,7 +9,12 @@ import {
   COMPANY_NUMBER,
   FACEBOOK_URL,
   LINKEDIN_URL,
+  AREAS_SERVED,
+  OPENING_HOURS,
 } from '../consts';
+
+// "Walton-on-Thames, Hersham, Weybridge, Esher, Surrey and London"
+const areas = `${AREAS_SERVED.slice(0, -1).join(', ')} and ${AREAS_SERVED.at(-1)}`;
 
 const year = new Date().getFullYear();
 ---
@@ -38,13 +43,13 @@ const year = new Date().getFullYear();
     <nav class="footer-nav" aria-label="Footer">
       <div class="footer-col">
         <h4>Services</h4>
-        <a href="/services/#branding">Branding</a>
         <a href="/services/web-design/">Web Design</a>
         <a href="/services/web-development/">Web Development</a>
+        <a href="/services/#branding">Branding</a>
         <a href="/services/seo/">SEO</a>
         <a href="/services/ai-seo/">AI SEO &amp; AEO</a>
-        <a href="/services/ai-automation/">AI for Business</a>
         <a href="/services/google-ads/">Google Ads</a>
+        <a href="/services/ai-automation/">AI for Business</a>
         <a href="/services/#strategy">Strategy &amp; Consulting</a>
       </div>
       <div class="footer-col">
@@ -63,7 +68,8 @@ const year = new Date().getFullYear();
         <h4>Contact</h4>
         <a href={`tel:${PHONE_TEL}`}>{PHONE_DISPLAY}</a>
         <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-        <p class="footer-address">Proudly based in Surrey</p>
+        <p class="footer-address">Based in Hersham, Walton-on-Thames. Serving {areas}.</p>
+        <p class="footer-address">Open {OPENING_HOURS.days}, {OPENING_HOURS.display}.</p>
       </div>
     </nav>
   </div>

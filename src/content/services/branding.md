@@ -1,6 +1,6 @@
 ---
 title: Branding
-order: 1
+order: 3
 iconPath: "M11 27a7 7 0 0 1-.6-13.97A9 9 0 0 1 28.4 14.2 6.5 6.5 0 0 1 28 27H15l-4.2 5.2c-.5.6-1.5.2-1.4-.6L10 27Z"
 summary: "Full brand identity — logo, colour, type, tone — built to reflect who you are and win the customers you want."
 outcomes:

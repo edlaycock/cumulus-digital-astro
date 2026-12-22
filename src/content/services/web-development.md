@@ -1,6 +1,6 @@
 ---
 title: Web Development
-order: 3
+order: 2
 href: /services/web-development/
 iconPath: "M14 22L10 26L14 30M34 22L38 26L34 30M27 16L21 36"
 summary: "Custom-built, fast, secure websites and web apps. Hand-coded for performance — not bolted together from plugins."
