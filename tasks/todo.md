@@ -223,4 +223,17 @@ Confirmed by Ed on 22 Dec 2026:
 
 - [x] About page meta description and opening line lead with web design.
 - [x] The SEO service is titled "SEO" on the homepage card, `/services/`, the contact form options and `llms-full.txt`. URLs and anchors are unchanged.
-- [ ] Merge and confirm the new wording live.
+- [x] Merged as `4b7db59` (PR #136); the new wording is confirmed live and all 70 sitemap pages return 200.
+
+### Decisions and terms update (2026-12-23)
+
+Decided by Ed on 23 Dec 2026:
+
+- Social media marketing is still offered, so the wording in the SEO service stays.
+- No change to where the address appears.
+
+Terms and conditions, on a branch only:
+
+- [x] AI SEO and AI for Business wording added to the "Internet Marketing Services" definition and clause 9.1, plus a "Last updated" line. The PR #135 edits (8.13, 17.2.7, 17.3.4) are kept.
+- [ ] Ed to read the exact text before release.
+- [ ] On release, set `LAST_UPDATED` in `src/pages/terms-conditions.astro` to the actual release date.
