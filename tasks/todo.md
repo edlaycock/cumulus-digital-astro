@@ -234,6 +234,6 @@ Decided by Ed on 23 Dec 2026:
 
 Terms and conditions, on a branch only:
 
-- [x] AI SEO and AI for Business wording added to the "Internet Marketing Services" definition and clause 9.1, plus a "Last updated" line. The PR #135 edits (8.13, 17.2.7, 17.3.4) are kept.
-- [ ] Ed to read the exact text before release.
+- [x] AI SEO and AI for Business wording added to the "Internet Marketing Services" definition and clause 9, plus a "Last updated" line. The PR #135 edits (8.13, 17.2.7, 17.3.4) are kept.
+- [ ] Terms draft awaiting owner and solicitor review.
 - [ ] On release, set `LAST_UPDATED` in `src/pages/terms-conditions.astro` to the actual release date.
