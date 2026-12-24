@@ -1,0 +1,24 @@
+---
+import { compare } from './content';
+---
+<section class="section audit-more" aria-labelledby="compare-title">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-label">Next steps</p>
+      <h2 class="section-title" id="compare-title">The free check,<br />or working with <em>us</em>.</h2>
+      <p class="section-sub">The check shows you where you stand. Changing it is the work.</p>
+    </div>
+    <div class="audit-compare">
+      <div class="audit-compare__col">
+        <h3>Free check</h3>
+        <ul>{compare.free.map((i) => <li>{i}</li>)}</ul>
+        <a class="audit-compare__link" href="#audit">Run the free check</a>
+      </div>
+      <div class="audit-compare__col audit-compare__col--us">
+        <h3>Working with us</h3>
+        <ul>{compare.us.map((i) => <li>{i}</li>)}</ul>
+        <a class="btn btn--primary btn--lg" href="/contact/">Book a free call →</a>
+      </div>
+    </div>
+  </div>
+</section>

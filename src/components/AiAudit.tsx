@@ -425,7 +425,7 @@ export default function AiAudit() {
             )}
             <section className="audit-pitch">
               <h3>More than AI search</h3>
-              <p className="audit-help">Cumulus Digital looks after the whole picture: we review and rebuild websites, run Google Ads and Facebook and Instagram campaigns, get you into the Google Maps top 3, and make sure ChatGPT recommends you.</p>
+              <p className="audit-help">Cumulus Digital looks after the whole picture: we review and rebuild websites, run Google Ads and Facebook and Instagram campaigns, and work on getting you into the Google Maps top 3 and recommended by ChatGPT.</p>
               <a className="btn btn--primary btn--lg" href="/contact/">Book a free call →</a>
             </section>
             <button type="button" className="audit-link" onClick={restart}>Audit another business</button>

@@ -224,3 +224,19 @@ Confirmed by Ed on 22 Dec 2026:
 - [x] About page meta description and opening line lead with web design.
 - [x] The SEO service is titled "SEO" on the homepage card, `/services/`, the contact form options and `llms-full.txt`. URLs and anchors are unchanged.
 - [ ] Merge and confirm the new wording live.
+
+## Free AI visibility check: honest claims, links, fuller page (2026-12-24)
+
+Plan (branch `claude/busy-brown-a2tgao`; backend read only):
+
+- [x] Claims: title and meta already said ChatGPT; h1, lede and orbit caption now say the free check asks ChatGPT. `AiAudit.tsx` pitch no longer promises Maps top 3 or that ChatGPT will recommend you. Orbit stays as decoration.
+- [x] Links to `/ai-visibility-audit/`: text links on `/services/ai-seo/` (hero and closer, paid audit button kept as the only primary), a line under the homepage FAQ, a sentence in `how-to-get-cited-by-ai`, and `public/llms.txt` key pages.
+- [x] Below the tool card (`src/components/audit/`): example report (made-up plumber, only sections the real report has), how it works, how it's scored, check it yourself, FAQ with FAQ JSON-LD, free check vs working with us.
+- [x] Facts checked against `public_audit_service.py`, `public_audit_report.py`, `report.html` and `public_audit_guards.py`. Scoring: an answer counts if it names the business (or a variation) or links to its site; the report badges each answer Named 1st/2nd…, Listed or Missing; bands Strong 70%+, Fair 40 to 69%, Weak under 40%.
+
+Results:
+- [x] `npm run build`: 71 pages, complete. No test or lint scripts exist.
+- [x] Built `/ai-visibility-audit/`: Gemini, Perplexity and Claude don't appear in the page text; Grok and Copilot only as the hidden orbit labels; AI Overviews only in the "working with us" column.
+- [x] FAQPage JSON-LD parses, 7 questions, each answer appears word for word on the page.
+- [x] Screenshots at 1440px and 390px: no sideways scroll on `/ai-visibility-audit/`, `/services/ai-seo/` or `/`. Tool card still directly under the hero.
+- [ ] Review the copy and check the Vercel preview, then merge.

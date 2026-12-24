@@ -1,0 +1,106 @@
+---
+// A static preview of the emailed report (cumulus-rank-reporting
+// app/templates/public_audit/report.html). Everything in it is made up.
+const bars = [
+  { name: 'Swift Flow Plumbers', count: 11 },
+  { name: 'Brightwater Plumbing (you)', count: 7, you: true },
+  { name: 'Vale Heating & Plumbing', count: 6 },
+  { name: 'Kingfisher Gas Services', count: 4 },
+];
+const missing = [
+  { q: 'Who would you recommend for an emergency plumber in Elmstead Vale?', first: 'Swift Flow Plumbers' },
+  { q: 'Which plumber in Elmstead Vale is best for a new bathroom?', first: 'Vale Heating & Plumbing' },
+  { q: 'Can you suggest a reliable boiler engineer near Elmstead Vale?', first: 'Swift Flow Plumbers' },
+];
+const sites = [
+  { domain: 'trade-directory.example', count: 14 },
+  { domain: 'local-reviews.example', count: 9 },
+  { domain: 'swiftflowplumbers.example', count: 6 },
+  { domain: 'brightwaterplumbing.example', count: 2, you: true },
+];
+const steps = [
+  'Win back the 13 questions where ChatGPT left you out: Swift Flow Plumbers was named first in 8 of them.',
+  'ChatGPT linked to trade-directory.example 14 times against 2 for your website. Being on the pages it reads is how businesses get recommended.',
+  'Get named first more often: you were named first in 2 of the 7 answers that include you.',
+];
+const top = bars[0].count;
+const CIRC = 351.86; // 2πr for r = 56, as in the real report
+---
+
+<figure class="sr">
+  <div class="sr-sheet">
+    <p class="sr-tag">Example report</p>
+    <p class="sr-eyebrow">AI visibility report</p>
+    <p class="sr-title">Does ChatGPT recommend Brightwater Plumbing?</p>
+    <p class="sr-small">20 questions a customer in Elmstead Vale might ask, answered by ChatGPT from a UK search.</p>
+
+    <div class="sr-grid">
+      <div class="sr-box sr-score">
+        <svg width="112" height="112" viewBox="0 0 132 132" role="img" aria-label="7 of 20 answers, 35 per cent">
+          <circle cx="66" cy="66" r="56" fill="none" stroke="var(--lt-border)" stroke-width="14" />
+          <circle cx="66" cy="66" r="56" fill="none" stroke="var(--cyan)" stroke-width="14" stroke-linecap="round"
+            stroke-dasharray={`${(CIRC * 0.35).toFixed(2)} ${CIRC}`} transform="rotate(-90 66 66)" />
+          <text x="66" y="66" text-anchor="middle" class="sr-ring-num">7</text>
+          <text x="66" y="88" text-anchor="middle" class="sr-ring-of">of 20</text>
+        </svg>
+        <div>
+          <span class="sr-band">Weak · 35%</span>
+          <p class="sr-headline">ChatGPT names or lists you in 7 of 20 answers.</p>
+          <p class="sr-small">Swift Flow Plumbers appeared in more answers (11). You were named first in 2 of 20.</p>
+        </div>
+      </div>
+
+      <div class="sr-box">
+        <p class="sr-h">You against local rivals</p>
+        <ul class="sr-bars">
+          {bars.map((b) => (
+            <li class={b.you ? 'is-you' : ''}>
+              <span>{b.name}</span>
+              <span class="sr-bar" aria-hidden="true"><span style={`width:${(b.count / top) * 100}%`}></span></span>
+              <span class="sr-count">{b.count}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="sr-box">
+      <p class="sr-h">Where you're missing: 13 questions</p>
+      <ul class="sr-missing">
+        {missing.map((m) => <li><span>{m.q}</span><span class="sr-first">Named first: <b>{m.first}</b></span></li>)}
+      </ul>
+      <p class="sr-small">And 10 more.</p>
+    </div>
+
+    <div class="sr-grid">
+      <div class="sr-box">
+        <p class="sr-h">Sites ChatGPT relied on most</p>
+        <table class="sr-sites">
+          <thead><tr><th scope="col">Site</th><th scope="col">Links</th></tr></thead>
+          <tbody>
+            {sites.map((s) => <tr class={s.you ? 'is-you' : ''}><td>{s.domain}{s.you && ' (you)'}</td><td>{s.count}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sr-box">
+        <p class="sr-h">Every question and answer</p>
+        <ul class="sr-rows">
+          <li><span class="sr-badge sr-badge--named">Named 1st</span>Who is the best plumber in Elmstead Vale for a leaking tap?</li>
+          <li><span class="sr-badge sr-badge--listed">Listed</span>Which plumbing company near Elmstead Vale has good reviews?</li>
+          <li><span class="sr-badge sr-badge--missing">Missing</span>Who would you recommend for an emergency plumber in Elmstead Vale?</li>
+        </ul>
+        <p class="sr-small">Each one opens to ChatGPT's full answer and the sources it linked.</p>
+      </div>
+    </div>
+
+    <div class="sr-box sr-next">
+      <p class="sr-h">What would move your score</p>
+      <ol>{steps.map((s) => <li>{s}</li>)}</ol>
+    </div>
+  </div>
+  <figcaption class="sr-caption">
+    An example only. Brightwater Plumbing, Elmstead Vale, the other businesses, the websites and every figure
+    here are made up. Your report uses your own questions and ChatGPT's real answers.
+  </figcaption>
+</figure>
