@@ -4261,7 +4261,7 @@ h1.headline em,
   background: linear-gradient(145deg, var(--cyan-lt), var(--cyan-deep));
 }
 .ai-orbit__hex img { display: block; width: 48%; height: auto; border-radius: 8px; }
-.ai-orbit__caption { font-size: .78rem; letter-spacing: .02em; color: rgba(242, 245, 248, .7); text-align: center; max-width: 26rem; }
+.ai-orbit__caption { font-size: .78rem; letter-spacing: .02em; color: rgba(242, 245, 248, .7); text-align: center; max-width: min(26rem, calc(100vw - 2rem)); }
 @keyframes ai-orbit-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @keyframes ai-orbit-pulse { 0%, 100% { transform: translateZ(30px) scale(1); } 50% { transform: translateZ(30px) scale(1.06); } }
 @media (max-width: 900px) {

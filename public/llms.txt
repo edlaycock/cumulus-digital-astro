@@ -25,7 +25,7 @@ Cumulus Digital builds hand-coded, fast websites rather than templated ones, and
 - [Blog](https://cumulusdigital.co.uk/blog/)
 - [Contact](https://cumulusdigital.co.uk/contact/)
 - [Cumulus Rank & Reporting](https://cumulusdigital.co.uk/cumulus-rank-and-reporting/): The agency's own rank-tracking and reporting platform.
-- [Free AI visibility check](https://cumulusdigital.co.uk/ai-visibility-audit/): A free check for UK local businesses that asks ChatGPT 20 customer questions and shows how often it names the business and who it names instead.
+- [Free AI visibility check](https://cumulusdigital.co.uk/ai-visibility-audit/): A free check for UK local businesses that asks ChatGPT up to 20 customer questions and shows how often it names the business and who it names instead.
 
 ## Guides
 

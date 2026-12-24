@@ -240,3 +240,17 @@ Results:
 - [x] FAQPage JSON-LD parses, 7 questions, each answer appears word for word on the page.
 - [x] Screenshots at 1440px and 390px: no sideways scroll on `/ai-visibility-audit/`, `/services/ai-seo/` or `/`. Tool card still directly under the hero.
 - [ ] Review the copy and check the Vercel preview, then merge.
+
+### Review fixes on `5508ce2` (2026-12-24)
+
+- [x] FAQ privacy answer ends "See our privacy notice." (`/privacy/` doesn't cover the free check yet; `privacy.astro` left alone).
+- [x] Removed "most people use" from the orbit caption and the FAQ (and so the JSON-LD).
+- [x] Orbit caption no longer cut off on phones: `max-width: min(26rem, calc(100vw - 2rem))`. Caption box at 390px is x 16 to 374; at 1440px, 512 to 928.
+- [x] "it can search the web as it goes" (the backend doesn't force a web search).
+- [x] Sample names are invented: Quillbrook Plumbing, Tollwick Plumbers, Larkspire Heating, Ottercombe Gas Services. A web search for each found no UK firm with that name.
+- [x] The email carries a link to the full report: copy on the page, How it works step 4 and the compare column say so.
+- [x] Sample rivals chart matches the real one: "You" first, bar widths out of answers received, with the report's note under it.
+- [x] Scoring explains all five badges, including "Mentioned" and "No answer".
+- [x] FAQ adds three full reports per email address in 30 days.
+- [x] "Up to 20 questions" on the page, meta, tool card, AI SEO page, homepage, blog and `llms.txt`; the FAQ says the report shows how many were asked.
+- [x] `npm run build` complete; FAQPage JSON-LD parses and all 7 answers match the page text; no sideways scroll at 1440 or 390.

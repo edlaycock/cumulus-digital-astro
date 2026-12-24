@@ -1,29 +1,30 @@
 ---
-// A static preview of the emailed report (cumulus-rank-reporting
+// A static preview of the web report (cumulus-rank-reporting
 // app/templates/public_audit/report.html). Everything in it is made up.
+// Bars follow the real chart: "You" first, widths out of answers received.
+const answered = 20;
 const bars = [
-  { name: 'Swift Flow Plumbers', count: 11 },
-  { name: 'Brightwater Plumbing (you)', count: 7, you: true },
-  { name: 'Vale Heating & Plumbing', count: 6 },
-  { name: 'Kingfisher Gas Services', count: 4 },
+  { name: 'You', count: 7, you: true },
+  { name: 'Tollwick Plumbers', count: 11 },
+  { name: 'Larkspire Heating', count: 6 },
+  { name: 'Ottercombe Gas Services', count: 4 },
 ];
 const missing = [
-  { q: 'Who would you recommend for an emergency plumber in Elmstead Vale?', first: 'Swift Flow Plumbers' },
-  { q: 'Which plumber in Elmstead Vale is best for a new bathroom?', first: 'Vale Heating & Plumbing' },
-  { q: 'Can you suggest a reliable boiler engineer near Elmstead Vale?', first: 'Swift Flow Plumbers' },
+  { q: 'Who would you recommend for an emergency plumber in Elmstead Vale?', first: 'Tollwick Plumbers' },
+  { q: 'Which plumber in Elmstead Vale is best for a new bathroom?', first: 'Larkspire Heating' },
+  { q: 'Can you suggest a reliable boiler engineer near Elmstead Vale?', first: 'Tollwick Plumbers' },
 ];
 const sites = [
   { domain: 'trade-directory.example', count: 14 },
   { domain: 'local-reviews.example', count: 9 },
-  { domain: 'swiftflowplumbers.example', count: 6 },
-  { domain: 'brightwaterplumbing.example', count: 2, you: true },
+  { domain: 'tollwickplumbers.example', count: 6 },
+  { domain: 'quillbrookplumbing.example', count: 2, you: true },
 ];
 const steps = [
-  'Win back the 13 questions where ChatGPT left you out: Swift Flow Plumbers was named first in 8 of them.',
+  'Win back the 13 questions where ChatGPT left you out: Tollwick Plumbers was named first in 8 of them.',
   'ChatGPT linked to trade-directory.example 14 times against 2 for your website. Being on the pages it reads is how businesses get recommended.',
   'Get named first more often: you were named first in 2 of the 7 answers that include you.',
 ];
-const top = bars[0].count;
 const CIRC = 351.86; // 2πr for r = 56, as in the real report
 ---
 
@@ -31,7 +32,7 @@ const CIRC = 351.86; // 2πr for r = 56, as in the real report
   <div class="sr-sheet">
     <p class="sr-tag">Example report</p>
     <p class="sr-eyebrow">AI visibility report</p>
-    <p class="sr-title">Does ChatGPT recommend Brightwater Plumbing?</p>
+    <p class="sr-title">Does ChatGPT recommend Quillbrook Plumbing?</p>
     <p class="sr-small">20 questions a customer in Elmstead Vale might ask, answered by ChatGPT from a UK search.</p>
 
     <div class="sr-grid">
@@ -46,7 +47,7 @@ const CIRC = 351.86; // 2πr for r = 56, as in the real report
         <div>
           <span class="sr-band">Weak · 35%</span>
           <p class="sr-headline">ChatGPT names or lists you in 7 of 20 answers.</p>
-          <p class="sr-small">Swift Flow Plumbers appeared in more answers (11). You were named first in 2 of 20.</p>
+          <p class="sr-small">Tollwick Plumbers appeared in more answers (11). You were named first in 2 of 20.</p>
         </div>
       </div>
 
@@ -56,11 +57,12 @@ const CIRC = 351.86; // 2πr for r = 56, as in the real report
           {bars.map((b) => (
             <li class={b.you ? 'is-you' : ''}>
               <span>{b.name}</span>
-              <span class="sr-bar" aria-hidden="true"><span style={`width:${(b.count / top) * 100}%`}></span></span>
+              <span class="sr-bar" aria-hidden="true"><span style={`width:${Math.floor((b.count * 100) / answered)}%`}></span></span>
               <span class="sr-count">{b.count}</span>
             </li>
           ))}
         </ul>
+        <p class="sr-small">Answers each business appeared in, out of 20. Yours also counts answers that link to your website.</p>
       </div>
     </div>
 
@@ -100,7 +102,7 @@ const CIRC = 351.86; // 2πr for r = 56, as in the real report
     </div>
   </div>
   <figcaption class="sr-caption">
-    An example only. Brightwater Plumbing, Elmstead Vale, the other businesses, the websites and every figure
+    An example only. Quillbrook Plumbing, Elmstead Vale, the other businesses, the websites and every figure
     here are made up. Your report uses your own questions and ChatGPT's real answers.
   </figcaption>
 </figure>

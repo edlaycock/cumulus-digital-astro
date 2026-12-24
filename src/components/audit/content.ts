@@ -7,16 +7,16 @@ export const howItWorks = [
     body: 'Search for your Google listing, or type your details in by hand. We read the listing and your home page to suggest the services you offer. You check them, and choose up to three towns you cover.',
   },
   {
-    title: 'Write 20 customer questions',
-    body: 'We write 20 questions a customer might ask about your trade in those towns, such as who they would recommend for a job. Your business name is never in them, so nothing points ChatGPT towards you.',
+    title: 'Write up to 20 customer questions',
+    body: 'We write up to 20 questions a customer might ask about your trade in those towns, such as who they would recommend for a job. Your business name is never in them, so nothing points ChatGPT towards you.',
   },
   {
     title: 'Ask ChatGPT',
-    body: 'All 20 go to ChatGPT through an automated search from the UK. The answers usually come back in 1 to 3 minutes. You can wait on the page or come back to it later.',
+    body: 'They all go to ChatGPT through an automated search from the UK. The answers usually come back in 1 to 3 minutes. You can wait on the page or come back to it later.',
   },
   {
     title: 'Score it and show rivals',
-    body: 'You see how many answers include you and the businesses ChatGPT named instead. Leave your name and email and we send the full report, with every question, answer and source.',
+    body: 'You see how many answers include you and the businesses ChatGPT named instead. Leave your name and email and we email you a link to the full report, with every question, answer and source.',
   },
 ];
 
@@ -27,6 +27,11 @@ export const scoring = [
     body: 'Your business name, or another name you trade under, appears in the answer. The number is your place among the businesses it names.',
   },
   {
+    badge: 'Mentioned',
+    tone: 'named',
+    body: 'Your name is in the answer, but not as one of the businesses it lists in order, so it gets no place.',
+  },
+  {
     badge: 'Listed',
     tone: 'listed',
     body: 'The answer counts for you, but your name isn’t in its text. For example, it links to your website or shows your local listing.',
@@ -35,6 +40,11 @@ export const scoring = [
     badge: 'Missing',
     tone: 'missing',
     body: 'You aren’t in the answer at all. The report shows which business it named first instead.',
+  },
+  {
+    badge: 'No answer',
+    tone: 'listed',
+    body: 'No answer came back for that question, so it isn’t counted in your score either way.',
   },
 ];
 
@@ -68,25 +78,25 @@ export const diySteps = [
 export const faqs = [
   {
     q: 'What does the free check look at?',
-    a: 'It asks ChatGPT 20 questions a customer might ask about your trade in the towns you cover, then reads each answer. It counts how many name your business or link to your website, which businesses it named instead, and which websites it relied on.',
+    a: 'It asks ChatGPT up to 20 questions a customer might ask about your trade in the towns you cover, then reads each answer. It counts how many name your business or link to your website, which businesses it named instead, and which websites it relied on. The report shows how many questions were asked.',
   },
   {
     q: 'Why does it only check ChatGPT?',
-    a: 'ChatGPT is the AI assistant most people use, so it is where the free check starts. Running each check costs us money, and sticking to one assistant keeps it free. When we work with you on AI search, we look further than ChatGPT. You can read how on our AI SEO page.',
+    a: 'We built the free check around ChatGPT to keep it simple. Running each check costs us money, and sticking to one assistant keeps it free. When we work with you on AI search, we look further than ChatGPT. You can read how on our AI SEO page.',
     link: { text: 'our AI SEO page', href: '/services/ai-seo/' },
   },
   {
     q: 'Is it really free?',
-    a: 'Yes, there is nothing to pay. To stop it being misused there are limits: three checks from one internet connection in 24 hours, and each business can be checked once a week. If you check the same business again within the week, you get the earlier result. There is also a cap on checks each day, so if it is busy, try again later.',
+    a: 'Yes, there is nothing to pay. To stop it being misused there are limits: three checks from one internet connection in 24 hours, and each business can be checked once a week. If you check the same business again within the week, you get the earlier result. One email address can get up to three full reports in 30 days. There is also a cap on checks each day, so if it is busy, try again later.',
   },
   {
     q: 'What happens to my details?',
-    a: 'We use your business details to run the check and keep the results so we can send your report and follow up about it. We only send marketing emails if you tick the box, and we store a scrambled version of your IP address to stop the free check being misused. Our privacy notice has the full details.',
+    a: 'We use your business details to run the check and keep the results so we can send your report and follow up about it. We only send marketing emails if you tick the box, and we store a scrambled version of your IP address to stop the free check being misused. See our privacy notice.',
     link: { text: 'privacy notice', href: '/privacy/' },
   },
   {
     q: 'Why would I get different answers if I ran it again?',
-    a: 'ChatGPT writes every answer fresh, and it searches the web as it goes, so the wording and the businesses it names can change from one day to the next. Treat the result as a snapshot of one day, not a fixed ranking.',
+    a: 'ChatGPT writes every answer fresh, and it can search the web as it goes, so the wording and the businesses it names can change from one day to the next. Treat the result as a snapshot of one day, not a fixed ranking.',
   },
   {
     q: 'I have my result. What should I do with it?',
@@ -102,9 +112,9 @@ export const faqs = [
 export const compare = {
   free: [
     'ChatGPT only',
-    '20 questions, asked once',
+    'Up to 20 questions, asked once',
     'Your score, the rivals named instead and the sites ChatGPT relied on',
-    'Every question and answer in an emailed report',
+    'Every question and answer in a full report, with the link sent by email',
     'You decide what to do next',
   ],
   us: [
