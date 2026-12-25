@@ -323,3 +323,4 @@ Results (25 Dec):
 - [x] Confirm page with no business name: heading reads "Your free check" and the button "Start my free check" (checked at 1440 and 390).
 - [x] `npm run build` passes. Reviewer's probes: 22 pass, 0 fail.
 - [ ] `fe-test.mjs`: 42 of 44 pass. `galeak2` fails at both widths: the browser fetches same-origin CSS and images before the head script runs, so under the new policy their Referer includes `?confirm=`. No other site receives it. To close it, keep `strict-origin` in the meta tag and have the head script relax it after stripping.
+- Referrer policy put back to `strict-origin`; probes 22 of 22; `galeak2` passed 7 of 12 runs, each failure being the same-origin `favicon-32x32.png` request carrying `?confirm=` in its Referer.

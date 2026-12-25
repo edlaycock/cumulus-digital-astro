@@ -16,7 +16,7 @@ import AuditCompare from '../components/audit/AuditCompare.astro';
   description="Free check for UK local businesses: we ask ChatGPT up to 20 questions your customers ask and show how often it recommends you, and who it recommends instead."
 >
   <Fragment slot="head-start">
-    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="referrer" content="strict-origin" />
     {/* The emailed confirm link carries a one-time secret (?confirm=). Move it out of the
         address bar before analytics, Turnstile or any other script can read it. */}
     <script is:inline>
