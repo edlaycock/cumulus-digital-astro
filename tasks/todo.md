@@ -317,3 +317,9 @@ Results (25 Dec):
   - `doubletap410` and `doubletap503`: the in-flight guard is cut out of the bundle so two calls really go. The first returns 200 and the second a late 410 or 503, and the page stays running.
 - [x] Full `fe-test.mjs`: 44 pass, 0 fail (22 scenarios at 1440 and 390). Reviewer's `probe.mjs` (run at both widths): 22 pass, 0 fail.
 - [x] Switch off: on `off` and `configfail` at 1440, the API calls match main's build exactly (12 calls each, by method, path and body), apart from `GET /config`.
+
+### Referrer policy and empty business name (two small tweaks)
+- [x] Referrer policy is now `strict-origin-when-cross-origin` (confirmed in the built `dist/ai-visibility-audit/index.html`).
+- [x] Confirm page with no business name: heading reads "Your free check" and the button "Start my free check" (checked at 1440 and 390).
+- [x] `npm run build` passes. Reviewer's probes: 22 pass, 0 fail.
+- [ ] `fe-test.mjs`: 42 of 44 pass. `galeak2` fails at both widths: the browser fetches same-origin CSS and images before the head script runs, so under the new policy their Referer includes `?confirm=`. No other site receives it. To close it, keep `strict-origin` in the meta tag and have the head script relax it after stripping.

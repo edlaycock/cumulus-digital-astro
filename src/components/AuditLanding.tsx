@@ -51,7 +51,7 @@ export default function AuditLanding({ preview, failed, message, hours, busy, wo
   return (
     <>
       <p className="audit-eyebrow">Free AI visibility check</p>
-      <h2 id="audit-landing-title" tabIndex={-1}>Your check for {preview.brand}</h2>
+      <h2 id="audit-landing-title" tabIndex={-1}>{preview.brand ? `Your check for ${preview.brand}` : "Your free check"}</h2>
       {preview.towns.length > 0 && <p className="audit-help">Towns: {list(preview.towns)}</p>}
       <p className="audit-help" role="status">
         {used
@@ -59,7 +59,7 @@ export default function AuditLanding({ preview, failed, message, hours, busy, wo
           : "Press the button to confirm your email and we'll start asking ChatGPT. Results usually take 1 to 3 minutes."}
       </p>
       <button type="button" className="btn btn--primary btn--lg btn--wrap" onClick={onStart} disabled={busy}>
-        {busy ? "Starting your check…" : used ? "See my results →" : `Start my check for ${preview.brand} →`}
+        {busy ? "Starting your check…" : used ? "See my results →" : preview.brand ? `Start my check for ${preview.brand} →` : "Start my free check →"}
       </button>
       {working && <WorkingGauge {...working} />}
     </>
