@@ -281,3 +281,39 @@ Results (25 Dec):
 - [x] `npm run build`: 71 pages, complete. FAQPage JSON-LD: 7 of 7 answers match the page word for word. No em or en dashes in the page text. `tsc --noEmit` clean for the changed files (one unrelated existing error in `hero-3.tsx`).
 - [x] Playwright (scratchpad `fe-test.mjs`, built site, API and Turnstile mocked, deviceScaleFactor 1, 1440 and 390): off, `/config` failing, link route, confirm landing, fast route, expired link and expired request, 409 `reload` and an old check unlocking after the switch, reload resuming the inbox, and a cancel that lost to a confirmation. All pass at both widths with no sideways scroll at any screenshot. With the switch off, every API call except the new `GET /config` is identical (method, path and body) to main's build. `POST /confirm` appears only after the button press.
 - [ ] Not done here: real inboxes (Gmail, Outlook Safe Links, iCloud), real phones (iOS Mail to Safari and back, Gmail app on Android), the real Turnstile widget in an in-app browser. Needs the app's I4 run with the switch on in a test setup.
+
+## Free AI visibility check: email confirmation fixes from review (2026-12-25)
+
+An independent review of 6592bc8 found it safe with the switch off, but asked for these fixes before email-first goes on. Same rules: site repo only, no backend changes, no deploy, no PR, and a Playwright probe for each fix.
+
+Plan:
+- [x] 1. The confirm secret must not reach analytics. An inline script at the top of this page's `<head>` (new `head-start` slot in `BaseLayout`, ahead of every stylesheet, font and script) moves `?confirm=` into `sessionStorage` (`cd_audit_confirm`, plus a window variable) and removes it with `history.replaceState`. The component reads it from there, so a reload still works. It is cleared on success, on 410 and on "Start again". `CookieBanner` passes `page_location` without `confirm` to `gtag('config')`. The page sets `<meta name="referrer" content="strict-origin">`.
+- [x] 2. During 409 and 403 recovery, `/config` gets a 5 s timeout (AbortController). If it fails, or a 409 comes with the switch still off, the page says to refresh rather than leaving a stuck button or a step with no fields.
+- [x] 3. Inbox poll: network errors and 5xx back off (5, 10, 20, 40, then 60 s). It stops after the link's lifetime (`confirm_hours` from `sentAt`) or after 30 minutes hidden, and starts again on focus or visibility. Wake-ups less than 1 s after the last poll are merged.
+- [x] 4. Email field: the hint sits outside the `<label>`, so the field's name is just "Email" and the hint is read through `aria-describedby`.
+- [x] 5. A `cd_audit_pending` entry older than its `confirm_hours` is dropped on load, so the saved check (`cd_audit`) shows.
+- [x] 6. The teaser no longer says "We've emailed your report", because `report_sent` can mean another contact was sent it. It now says "Your full report is on its way to j***@domain. Check your inbox shortly."
+- [x] 7. Quiz answers are tied to their check (`cd_audit_quiz_for`). Answers saved by main without that key belong to the check saved at load, so visitors partway through keep them. A different check starts with a fresh quiz.
+- [x] 8. (Coordinator follow-up) A double tap on "Start my check" sends one `POST /confirm`. Once one has started the check, any later 410 or error is ignored.
+
+Acceptance criteria:
+- `npm run build` passes, and the FAQPage JSON-LD matches the page text.
+- Each fix has a Playwright probe in `fe-test.mjs`. The full suite and the reviewer's probes pass at 1440 and 390.
+- With the switch off, the API calls match main's build exactly, apart from `GET /config`.
+
+Results (25 Dec):
+- [x] `npm run build` is complete, and the FAQPage JSON-LD matches the page: 7 of 7 answers, word for word. There are no em or en dashes in the added lines, and `tsc` reports no errors in the changed files.
+- [x] New probes, all passing at 1440 and 390:
+  - `galeak2`: GA consent granted, with a `?confirm=` link. No request after the document carries the secret in its URL or Referer. gtag.js and Turnstile both load after the strip and see only the clean URL.
+  - `gabelt`: the head script is removed, and `gtag('config')` still gets a clean `page_location`.
+  - `confighang`: a 409, then `/config` hangs. After about 6 s the page shows "refresh" and the button works again.
+  - `pollback`: polls under repeated 503s are spaced 5, 10 and 20 s apart. Polling stops after the lifetime and resumes on focus.
+  - `pollhidden`: polling stops after 30 minutes hidden and resumes when the tab is visible again.
+  - `emailname`: the accessible name is exactly "Email".
+  - `stale`: a 25-hour-old pending entry is dropped and the results show.
+  - `second`: the "on its way" wording.
+  - `quizkey`: check B never receives A's answers.
+  - `doubletap`: one `/confirm` per double tap.
+  - `doubletap410` and `doubletap503`: the in-flight guard is cut out of the bundle so two calls really go. The first returns 200 and the second a late 410 or 503, and the page stays running.
+- [x] Full `fe-test.mjs`: 44 pass, 0 fail (22 scenarios at 1440 and 390). Reviewer's `probe.mjs` (run at both widths): 22 pass, 0 fail.
+- [x] Switch off: on `off` and `configfail` at 1440, the API calls match main's build exactly (12 calls each, by method, path and body), apart from `GET /config`.

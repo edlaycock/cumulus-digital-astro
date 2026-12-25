@@ -43,7 +43,14 @@ import { GA_ID } from '../consts';
       window.gtag = gtag;
       gtag('js', new Date());
       // IP anonymisation on, no ad personalisation
-      gtag('config', GA_ID, { anonymize_ip: true, allow_google_signals: false });
+      const options = { anonymize_ip: true, allow_google_signals: false };
+      // the free check's one-time confirm secret never goes to analytics
+      const here = new URL(location.href);
+      if (here.searchParams.has('confirm')) {
+        here.searchParams.delete('confirm');
+        options.page_location = here.href;
+      }
+      gtag('config', GA_ID, options);
     };
 
     // exposes the banner height so global.css can pad scrolling clear of it

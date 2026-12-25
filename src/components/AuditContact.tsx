@@ -15,7 +15,9 @@ export default function AuditContact({ value, onChange, domain }: {
         <input id="audit-name" required maxLength={120} autoComplete="name" value={value.name}
           onChange={(e) => onChange({ ...value, name: e.target.value })} />
       </label>
-      <label className="audit-field"><span>Email</span>
+      {/* The hint sits outside the label so the field's name is just "Email". */}
+      <div className="audit-field">
+        <label htmlFor="audit-email">Email</label>
         <input id="audit-email" required type="email" maxLength={254} autoComplete="email" value={value.email}
           aria-describedby="audit-email-note" onChange={(e) => onChange({ ...value, email: e.target.value })} />
         <small id="audit-email-note">
@@ -23,7 +25,7 @@ export default function AuditContact({ value, onChange, domain }: {
             ? `We'll email you a link to confirm it, unless it ends in @${domain} like your website.`
             : "We'll email you a link to confirm it before the check starts."}
         </small>
-      </label>
+      </div>
       <label className="audit-check">
         <input type="checkbox" checked={value.consent} onChange={(e) => onChange({ ...value, consent: e.target.checked })} />
         <span>Send me occasional tips and offers from Cumulus Digital. You can unsubscribe at any time.</span>

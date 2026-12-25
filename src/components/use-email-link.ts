@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Working } from "./WorkingGauge";
-import { ApiError, call, LINK_MESSAGES, savePending, clearPending, type Pending, type PendingShape } from "./audit-api";
+import { ApiError, call, LINK_MESSAGES, savePending, clearPending, dropSecret, type Pending, type PendingShape } from "./audit-api";
 import type { Preview } from "./AuditLanding";
 import { useRequestPoll, type RequestState } from "./use-request-poll";
 
 type Deps = {
   step: string;
+  hours: number;
   hasForm: boolean;
   run: (fn: () => Promise<void>, task?: Working, messages?: Record<string, string>) => Promise<void>;
   human: () => Promise<string>;
@@ -15,7 +16,9 @@ type Deps = {
   setError: (message: string) => void;
 };
 
+// The secret is finished with: forget it (the head script normally removed it from the address already).
 const stripLink = () => {
+  dropSecret();
   const url = new URL(window.location.href);
   url.searchParams.delete("confirm");
   window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
@@ -23,12 +26,16 @@ const stripLink = () => {
 
 /* Email-first mode's two link states: the first tab waiting for the emailed
    link ("inbox"), and the page that link opens ("landing", ?confirm=). */
-export function useEmailLink({ step, hasForm, run, human, began, go, focus, setError }: Deps) {
+export function useEmailLink({ step, hours, hasForm, run, human, began, go, focus, setError }: Deps) {
   const [pending, setPending] = useState<Pending | null>(null);
   const [linkGone, setLinkGone] = useState(false);
   const [inboxNote, setInboxNote] = useState("");
   const [secret, setSecret] = useState("");
   const [preview, setPreview] = useState<Preview | null>(null);
+  // One POST /confirm at a time, and once one has started the check, later answers are ignored
+  // (a second tap just before expiry can come back 410 after the first already worked).
+  const confirming = useRef(false);
+  const confirmed = useRef(false);
   const [linkFailed, setLinkFailed] = useState("");
 
   const dead = (where: string) => {
@@ -51,31 +58,41 @@ export function useEmailLink({ step, hasForm, run, human, began, go, focus, setE
   }
 
   const land = (link: string) => {
+    confirmed.current = false;
     setSecret(link);
     openLink(link);
     focus("#audit-landing-title");
     go("landing");
   };
 
-  const confirmLink = () => run(async () => {
-    let r: { token: string; brand?: string; existing?: boolean };
-    try {
-      r = await call("/confirm", { secret, turnstile: await human() });
-    } catch (e) {
-      if (e instanceof ApiError && e.code === "link_expired") {
-        stripLink();
-        focus("#audit-landing-title");
-        setLinkFailed("link_expired");
-        return;
+  const confirmLink = () => {
+    if (confirming.current || confirmed.current) return;
+    confirming.current = true;
+    return run(async () => {
+      let r: { token: string; brand?: string; existing?: boolean };
+      try {
+        r = await call("/confirm", { secret, turnstile: await human() });
+      } catch (e) {
+        if (confirmed.current) return;
+        if (e instanceof ApiError && e.code === "link_expired") {
+          stripLink();
+          focus("#audit-landing-title");
+          setLinkFailed("link_expired");
+          return;
+        }
+        throw e;
+      } finally {
+        confirming.current = false;
       }
-      throw e;
-    }
-    stripLink();
-    clearPending();
-    setPending(null);
-    setSecret("");
-    began(r.token, "", !!r.existing);
-  }, { label: "Starting your check…", seconds: 25 }, LINK_MESSAGES);
+      if (confirmed.current) return;
+      confirmed.current = true;
+      stripLink();
+      clearPending();
+      setPending(null);
+      setSecret("");
+      began(r.token, "", !!r.existing);
+    }, { label: "Starting your check…", seconds: 25 }, LINK_MESSAGES);
+  };
 
   // "Start again" from a dead link: back to the search, keeping any earlier results saved.
   const leaveLink = () => {
@@ -113,7 +130,8 @@ export function useEmailLink({ step, hasForm, run, human, began, go, focus, setE
       setLinkGone(true);
     }
   };
-  useRequestPoll(step === "inbox" && pending && !linkGone ? pending.handle : null, onRequest);
+  const expiresAt = pending ? pending.sentAt + (pending.hours || hours) * 3600000 : 0;
+  useRequestPoll(step === "inbox" && pending && !linkGone ? pending.handle : null, expiresAt, onRequest);
 
   const resend = () => {
     if (!pending) return;
@@ -167,6 +185,7 @@ export function useEmailLink({ step, hasForm, run, human, began, go, focus, setE
 
   const reset = () => {
     clearPending();
+    dropSecret();
     setPending(null); setLinkGone(false); setInboxNote(""); setSecret(""); setPreview(null); setLinkFailed("");
   };
 

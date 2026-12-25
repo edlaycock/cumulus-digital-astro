@@ -14,21 +14,26 @@ export const OFF: Config = { email_first: false, fast_route: false, confirm_hour
 export type PendingShape = { pending: true; handle: string; route: "link"; resend_after_seconds: number; sends_left: number };
 
 // What the "Check your inbox" state needs after a reload (no full address is kept).
-export type Pending = { handle: string; to: string; brand: string; sentAt: number; wait: number; sendsLeft: number };
+export type Pending = { handle: string; to: string; brand: string; sentAt: number; wait: number; sendsLeft: number; hours?: number };
 
 export class ApiError extends Error {
   constructor(public code: string, public status = 0) { super(code); }
 }
 
-export async function call<T>(path: string, body?: unknown): Promise<T> {
+export async function call<T>(path: string, body?: unknown, timeoutMs = 0): Promise<T> {
   let res: Response;
+  const abort = timeoutMs ? new AbortController() : null;
+  const timer = abort ? window.setTimeout(() => abort.abort(), timeoutMs) : 0;
   try {
-    res = await fetch(API + path, body === undefined ? {} : {
+    const init: RequestInit = body === undefined ? {} : {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
-    });
+    };
+    res = await fetch(API + path, abort ? { ...init, signal: abort.signal } : init);
   } catch {
+    window.clearTimeout(timer);
     throw new ApiError("network");
   }
+  window.clearTimeout(timer);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const detail = typeof data?.detail === "string" ? data.detail : res.status === 404 ? "not_found" : "try_later";
@@ -37,13 +42,26 @@ export async function call<T>(path: string, body?: unknown): Promise<T> {
   return data as T;
 }
 
-export async function loadConfig(): Promise<Config> {
+const CONFIG_WAIT_MS = 5000;
+
+// The mode, or null if the app didn't answer sensibly within 5 s.
+export async function fetchConfig(): Promise<Config | null> {
   try {
-    const c = await call<Partial<Config>>("/config");
-    return { ...OFF, ...c, email_first: c.email_first === true, fast_route: c.fast_route === true };
+    const c = await call<Partial<Config>>("/config", undefined, CONFIG_WAIT_MS);
+    if (!c || typeof c !== "object" || Array.isArray(c)) return null;
+    const n = (v: unknown, d: number) => (typeof v === "number" && v > 0 ? v : d);
+    return {
+      email_first: c.email_first === true, fast_route: c.fast_route === true,
+      confirm_hours: n(c.confirm_hours, OFF.confirm_hours), resend_after_seconds: n(c.resend_after_seconds, OFF.resend_after_seconds),
+      max_sends: n(c.max_sends, OFF.max_sends),
+    };
   } catch {
-    return OFF;
+    return null;
   }
+}
+
+export async function loadConfig(): Promise<Config> {
+  return (await fetchConfig()) || OFF;
 }
 
 export const MESSAGES: Record<string, string> = {
@@ -65,6 +83,7 @@ export const MESSAGES: Record<string, string> = {
   resend_wait: "Please wait a moment before asking for another email.",
   link_expired: "This link has expired or was replaced by a newer email.",
   confirm_required: "The full report for this check goes to the email address that confirmed it.",
+  config: "We couldn't load the latest version of the free check. Please refresh the page and try again.",
 };
 
 // The confirm page: the link is not used up by these, so say it still works.
@@ -92,10 +111,16 @@ export const matchesDomain = (email: string, domain: string | null) => {
 const PENDING_KEY = "cd_audit_pending";
 const CONTACT_KEY = "cd_audit_to";
 
+// A request whose link has run out is dropped, so a returning visitor sees their saved check instead.
 export function loadPending(): Pending | null {
   try {
     const p = JSON.parse(localStorage.getItem(PENDING_KEY) || "null");
-    return p && typeof p.handle === "string" ? p : null;
+    if (!p || typeof p.handle !== "string") return null;
+    if (Date.now() - Number(p.sentAt || 0) > (p.hours || OFF.confirm_hours) * 3600000) {
+      clearPending();
+      return null;
+    }
+    return p;
   } catch { return null; }
 }
 
@@ -122,4 +147,25 @@ export function saveContact(token: string, to: string) {
 
 export function clearContact() {
   try { localStorage.removeItem(CONTACT_KEY); } catch { /* private mode */ }
+}
+
+// The confirm secret, moved out of the address bar by the inline script at
+// the top of the page head, before analytics or any other script can read it.
+const SECRET_KEY = "cd_audit_confirm";
+
+declare global {
+  interface Window { __cdConfirm?: string }
+}
+
+export function takeSecret(): string {
+  let s = "";
+  try { s = sessionStorage.getItem(SECRET_KEY) || ""; } catch { /* private mode */ }
+  s = s || window.__cdConfirm || "";
+  // Fallback only: the head script normally has already removed it.
+  return s || new URLSearchParams(window.location.search).get("confirm") || "";
+}
+
+export function dropSecret() {
+  try { sessionStorage.removeItem(SECRET_KEY); } catch { /* private mode */ }
+  window.__cdConfirm = undefined;
 }

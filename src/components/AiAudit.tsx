@@ -7,7 +7,7 @@ import { AnimatedCircularProgressBar } from "./ui/animated-circular-progress-bar
 import VisibilityQuiz, { QuizHelp, gaps, QUIZ, type QuizAnswer, type QuizAnswers } from "./VisibilityQuiz";
 import {
   ApiError, call, loadConfig, MESSAGES, OFF, maskEmail, matchesDomain, loadPending,
-  loadContact, saveContact, clearContact, type Config, type PendingShape,
+  loadContact, saveContact, clearContact, takeSecret, fetchConfig, type Config, type PendingShape,
 } from "./audit-api";
 import AuditContact from "./AuditContact";
 import AuditInbox from "./AuditInbox";
@@ -24,6 +24,7 @@ const TOKEN_WAIT_MS = 10000;
 const TICK_WAIT_MS = 90000; // time to notice the box and tick it
 const STORAGE_KEY = "cd_audit";
 const QUIZ_KEY = "cd_audit_quiz";
+const QUIZ_FOR_KEY = "cd_audit_quiz_for"; // which check the saved answers belong to
 const POLL_MS = 5000;
 
 type Listing = Record<string, string | number | boolean | null>;
@@ -76,8 +77,13 @@ export default function AiAudit() {
   const [status, setStatus] = useState<Status | null>(null);
   const [unlock, setUnlock] = useState({ name: "", email: "", consent: false });
   const [quiz, setQuiz] = useState<QuizAnswers>({});
+  // Answers saved before the owner key existed belong to the check saved at load.
+  const quizOwner = useRef<string | null>(null);
   useEffect(() => {
-    try { setQuiz(JSON.parse(localStorage.getItem(QUIZ_KEY) || "{}")); } catch { /* private mode */ }
+    try {
+      setQuiz(JSON.parse(localStorage.getItem(QUIZ_KEY) || "{}"));
+      quizOwner.current = localStorage.getItem(QUIZ_FOR_KEY) || localStorage.getItem(STORAGE_KEY);
+    } catch { /* private mode */ }
   }, []);
   const answer = (key: string, value: QuizAnswer) => {
     const next = { ...quiz, [key]: value };
@@ -85,6 +91,16 @@ export default function AiAudit() {
     try { localStorage.setItem(QUIZ_KEY, JSON.stringify(next)); } catch { /* private mode */ }
   };
   const [result, setResult] = useState<{ report_url: string; email_sent: boolean } | null>(null);
+  // A different check (say, one started from an emailed link) starts with a fresh quiz.
+  useEffect(() => {
+    if (!token) return;
+    if (quizOwner.current && quizOwner.current !== token) {
+      setQuiz({});
+      try { localStorage.removeItem(QUIZ_KEY); } catch { /* private mode */ }
+    }
+    quizOwner.current = token;
+    try { localStorage.setItem(QUIZ_FOR_KEY, token); } catch { /* private mode */ }
+  }, [token]);
 
   // Email-first mode (the app's switch, read at load; off means today's flow).
   const [config, setConfig] = useState<Config>(OFF);
@@ -134,7 +150,7 @@ export default function AiAudit() {
   // of the waiting tab), or the returning visitor's last audit (UX only; the server enforces limits).
   useEffect(() => {
     loadConfig().then(setConfig);
-    const secret = new URLSearchParams(window.location.search).get("confirm");
+    const secret = takeSecret();
     if (secret) { link.land(secret); return; }
     const waiting = loadPending();
     if (waiting) { link.resume(waiting); return; }
@@ -186,7 +202,7 @@ export default function AiAudit() {
   };
 
   const link = useEmailLink({
-    step, hasForm: services.length > 0, run, human, began, setError,
+    step, hours: config.confirm_hours, hasForm: services.length > 0, run, human, began, setError,
     go: setStep, focus: (selector) => { focusNext.current = selector; },
   });
 
@@ -279,7 +295,9 @@ export default function AiAudit() {
       } catch (err) {
         if (err instanceof ApiError && err.code === "reload") {
           // The switch went on after this page loaded: show the email fields.
-          setConfig(await loadConfig());
+          const c = await fetchConfig();
+          if (!c || !c.email_first) throw new ApiError("config"); // no fields to show, so say refresh
+          setConfig(c);
           focusNext.current = "#audit-name";
         }
         throw err;
@@ -288,6 +306,7 @@ export default function AiAudit() {
         link.waitFor({
           handle: r.handle, to: maskEmail(unlock.email.trim()), brand: inputs.brand, sentAt: Date.now(),
           wait: r.resend_after_seconds ?? config.resend_after_seconds, sendsLeft: r.sends_left ?? config.max_sends - 1,
+          hours: config.confirm_hours,
         });
         return;
       }
@@ -319,7 +338,8 @@ export default function AiAudit() {
           r = await call(path, body);
         } catch (err) {
           if (!(err instanceof ApiError && err.code === "verification")) throw err;
-          const c = await loadConfig(); // 403 here means the switch went on since this page loaded
+          const c = await fetchConfig(); // 403 here means the switch went on since this page loaded
+          if (!c) throw new ApiError("config");
           setConfig(c);
           if (!c.email_first) throw err;
           r = await call(path, { ...body, turnstile: await human() });
@@ -329,6 +349,7 @@ export default function AiAudit() {
         link.waitFor({
           handle: r.handle, to: maskEmail(unlock.email.trim()), brand: status?.brand || "", sentAt: Date.now(),
           wait: r.resend_after_seconds ?? config.resend_after_seconds, sendsLeft: r.sends_left ?? config.max_sends - 1,
+          hours: config.confirm_hours,
         });
         return;
       }
@@ -340,6 +361,8 @@ export default function AiAudit() {
   const restart = () => {
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(QUIZ_KEY);
+    localStorage.removeItem(QUIZ_FOR_KEY);
+    quizOwner.current = null;
     clearContact();
     link.reset();
     setQuiz({});
@@ -514,11 +537,14 @@ export default function AiAudit() {
 
             {emailed ? (
               <div className="audit-done" role="status" aria-live="polite">
-                <p>
-                  {reportSent ? "We've emailed your full report to " : "We'll email your full report to "}
-                  {contact?.to ? <strong>{contact.to}</strong> : "the address you confirmed"}
-                  {reportSent ? "." : " when it's ready."}
-                </p>
+                {/* report_sent means some contact on the check was sent it, not necessarily this one */}
+                {!contact ? (
+                  <p>The full report for this check has been emailed to the address that asked for it.</p>
+                ) : reportSent ? (
+                  <p>Your full report is on its way to {contact.to ? <strong>{contact.to}</strong> : "the address you confirmed"}. Check your inbox shortly.</p>
+                ) : (
+                  <p>We'll email your full report to {contact.to ? <strong>{contact.to}</strong> : "the address you confirmed"} when it's ready.</p>
+                )}
                 <p className="audit-small">It has every question, every answer and the sources ChatGPT used. Not there? Check your spam or promotions folder.</p>
               </div>
             ) : step === "teaser" && (
