@@ -15,6 +15,24 @@ import AuditCompare from '../components/audit/AuditCompare.astro';
   title="Free AI Visibility Check: Does ChatGPT Recommend Your Business? | Cumulus Digital"
   description="Free check for UK local businesses: we ask ChatGPT up to 20 questions your customers ask and show how often it recommends you, and who it recommends instead."
 >
+  <Fragment slot="head-start">
+    <meta name="referrer" content="strict-origin" />
+    {/* The emailed confirm link carries a one-time secret (?confirm=). Move it out of the
+        address bar before analytics, Turnstile or any other script can read it. */}
+    <script is:inline>
+      (function () {
+        try {
+          var url = new URL(window.location.href);
+          var secret = url.searchParams.get('confirm');
+          if (secret === null) return;
+          window.__cdConfirm = secret;
+          try { sessionStorage.setItem('cd_audit_confirm', secret); } catch (e) {}
+          url.searchParams.delete('confirm');
+          window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+        } catch (e) {}
+      })();
+    </script>
+  </Fragment>
   <PageHero
     glass
     eyebrow="Free AI visibility check"

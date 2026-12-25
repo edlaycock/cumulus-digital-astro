@@ -114,6 +114,8 @@ const jsonLd = {
 <html lang="en-GB">
   <head>
     <meta charset="utf-8" />
+    {/* before any stylesheet, font or script request: for pages that must clean the address bar first */}
+    <slot name="head-start" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#141b38" />
     <title>{title}</title>

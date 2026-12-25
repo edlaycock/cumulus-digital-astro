@@ -16,7 +16,7 @@ export const howItWorks = [
   },
   {
     title: 'Score it and show rivals',
-    body: 'You see how many answers include you and the businesses ChatGPT named instead. Leave your name and email and we email you a link to the full report, with every question, answer and source.',
+    body: 'You see how many answers include you and the businesses ChatGPT named instead. We email you a link to the full report, with every question, answer and source.',
   },
 ];
 
@@ -91,7 +91,7 @@ export const faqs = [
   },
   {
     q: 'What happens to my details?',
-    a: 'We use your business details to run the check and keep the results so we can send your report and follow up about it. We only send marketing emails if you tick the box, and we store a scrambled version of your IP address to stop the free check being misused. See our privacy notice.',
+    a: 'We use your business details to run the check and keep the results so we can send your report and follow up about it. If we email you a link to confirm your address, your report goes out once you’ve used it. We only send marketing emails if you tick the box, and we store a scrambled version of your IP address to stop the free check being misused. See our privacy notice.',
     link: { text: 'privacy notice', href: '/privacy/' },
   },
   {

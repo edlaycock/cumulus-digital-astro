@@ -1,22 +1,30 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTurnstile } from "./ui/use-turnstile";
 import WorkingGauge, { type Working } from "./WorkingGauge";
 import ServicesPicker, { QuestionPreview, type Service } from "./ServicesPicker";
 import { AnimatedCircularProgressBar } from "./ui/animated-circular-progress-bar";
 import VisibilityQuiz, { QuizHelp, gaps, QUIZ, type QuizAnswer, type QuizAnswers } from "./VisibilityQuiz";
+import {
+  ApiError, call, loadConfig, MESSAGES, OFF, maskEmail, matchesDomain, loadPending,
+  loadContact, saveContact, clearContact, takeSecret, fetchConfig, type Config, type PendingShape,
+} from "./audit-api";
+import AuditContact from "./AuditContact";
+import AuditInbox from "./AuditInbox";
+import AuditLanding from "./AuditLanding";
+import { useEmailLink } from "./use-email-link";
 
 /* Free AI visibility audit. Talks to the Cumulus app's /public/audit API.
    PUBLIC_AUDIT_API_BASE: the app's address, e.g. https://app.cumulusdigital.co.uk
    PUBLIC_AUDIT_TURNSTILE_SITE_KEY: the audit's own Turnstile widget (its secret is in the
    app's .env). Not PUBLIC_TURNSTILE_SITE_KEY, which is the contact form's widget. */
 
-const API = (import.meta.env.PUBLIC_AUDIT_API_BASE || "").replace(/\/$/, "") + "/public/audit";
 const SITE_KEY = import.meta.env.PUBLIC_AUDIT_TURNSTILE_SITE_KEY || "";
 const TOKEN_WAIT_MS = 10000;
 const TICK_WAIT_MS = 90000; // time to notice the box and tick it
 const STORAGE_KEY = "cd_audit";
 const QUIZ_KEY = "cd_audit_quiz";
+const QUIZ_FOR_KEY = "cd_audit_quiz_for"; // which check the saved answers belong to
 const POLL_MS = 5000;
 
 type Listing = Record<string, string | number | boolean | null>;
@@ -30,46 +38,14 @@ type Status = {
   competitors: { name: string; count: number }[]; sample: { question: string; answer: string } | null;
   unlocked: boolean;
   created_at?: string | null;
+  report_sent?: boolean; // email-first mode only
 };
-type Step = "find" | "confirm" | "manual" | "check" | "running" | "teaser" | "done";
-
-const MESSAGES: Record<string, string> = {
-  verification: "We couldn't confirm you're a person. Please refresh the page and try again.",
-  tick: "Please tick \"Verify you are human\" below, then press the button again.",
-  ip_limit: "You've run three audits today. Please come back tomorrow.",
-  daily_cap: "We've reached today's limit for free audits. Please try again tomorrow.",
-  try_later: "Our AI checks are busy right now. Please try again in a few minutes.",
-  inputs: "Please add at least one town and one service.",
-  email: "Please check your email address.",
-  email_limit: "You've had three reports this month. Please check your inbox for the earlier ones.",
-  not_ready: "Your results aren't ready yet.",
-  already_unlocked: "This report was already sent to a different email address.",
-  network: "We couldn't reach our servers. Please check your connection and try again.",
-};
+// inbox: waiting for the emailed link; landing: opened from that link (?confirm=)
+type Step = "find" | "confirm" | "manual" | "check" | "inbox" | "landing" | "running" | "teaser" | "done";
+type Started = { token: string; existing?: boolean; route?: "domain" } | PendingShape;
 
 const NOT_FOUND = "We couldn't find that business on Google. Check the name matches your Google Maps listing and search again, or enter your details below.";
 const NOT_AVAILABLE = "Google search isn't responding right now. Try again in a minute, or enter your details below.";
-
-class ApiError extends Error {
-  constructor(public code: string) { super(code); }
-}
-
-async function call<T>(path: string, body?: unknown): Promise<T> {
-  let res: Response;
-  try {
-    res = await fetch(API + path, body === undefined ? {} : {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
-    });
-  } catch {
-    throw new ApiError("network");
-  }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const detail = typeof data?.detail === "string" ? data.detail : res.status === 404 ? "not_found" : "try_later";
-    throw new ApiError(detail);
-  }
-  return data as T;
-}
 
 // ChatGPT answers come as markdown; the teaser shows them as plain text.
 const plain = (md: string) => md
@@ -101,8 +77,13 @@ export default function AiAudit() {
   const [status, setStatus] = useState<Status | null>(null);
   const [unlock, setUnlock] = useState({ name: "", email: "", consent: false });
   const [quiz, setQuiz] = useState<QuizAnswers>({});
+  // Answers saved before the owner key existed belong to the check saved at load.
+  const quizOwner = useRef<string | null>(null);
   useEffect(() => {
-    try { setQuiz(JSON.parse(localStorage.getItem(QUIZ_KEY) || "{}")); } catch { /* private mode */ }
+    try {
+      setQuiz(JSON.parse(localStorage.getItem(QUIZ_KEY) || "{}"));
+      quizOwner.current = localStorage.getItem(QUIZ_FOR_KEY) || localStorage.getItem(STORAGE_KEY);
+    } catch { /* private mode */ }
   }, []);
   const answer = (key: string, value: QuizAnswer) => {
     const next = { ...quiz, [key]: value };
@@ -110,7 +91,25 @@ export default function AiAudit() {
     try { localStorage.setItem(QUIZ_KEY, JSON.stringify(next)); } catch { /* private mode */ }
   };
   const [result, setResult] = useState<{ report_url: string; email_sent: boolean } | null>(null);
+  // A different check (say, one started from an emailed link) starts with a fresh quiz.
+  useEffect(() => {
+    if (!token) return;
+    if (quizOwner.current && quizOwner.current !== token) {
+      setQuiz({});
+      try { localStorage.removeItem(QUIZ_KEY); } catch { /* private mode */ }
+    }
+    quizOwner.current = token;
+    try { localStorage.setItem(QUIZ_FOR_KEY, token); } catch { /* private mode */ }
+  }, [token]);
 
+  // Email-first mode (the app's switch, read at load; off means today's flow).
+  const [config, setConfig] = useState<Config>(OFF);
+  const emailFirst = config.email_first;
+  const [fastDomain, setFastDomain] = useState<string | null>(null);
+  // The address this browser gave for the current check (masked), so the teaser says where the report goes.
+  const [contact, setContact] = useState<{ to: string } | null>(null);
+  // Where focus goes once the next state is on screen (email-first states only).
+  const focusNext = useRef<string | null>(null);
   // Turnstile (the site's shared hook): every spending call takes the current
   // token, then resets the widget so the next call gets a fresh one.
   const turnstile = useTurnstile(SITE_KEY || undefined);
@@ -132,7 +131,7 @@ export default function AiAudit() {
     }
   }
 
-  async function run(fn: () => Promise<void>, task?: Working) {
+  async function run(fn: () => Promise<void>, task?: Working, messages: Record<string, string> = MESSAGES) {
     setBusy(true);
     setWorking(task || null);
     setError("");
@@ -140,21 +139,86 @@ export default function AiAudit() {
       await fn();
     } catch (e) {
       const code = e instanceof ApiError ? e.code : "try_later";
-      setError(MESSAGES[code] || MESSAGES.try_later);
+      setError(messages[code] || MESSAGES[code] || MESSAGES.try_later);
     } finally {
       setBusy(false);
       setWorking(null);
     }
   }
 
-  // Returning visitor: show their last audit (UX only; the server enforces limits).
+  // On load: the mode; then the confirm link, a pending request (an iOS reload
+  // of the waiting tab), or the returning visitor's last audit (UX only; the server enforces limits).
   useEffect(() => {
+    loadConfig().then(setConfig);
+    const secret = takeSecret();
+    if (secret) { link.land(secret); return; }
+    const waiting = loadPending();
+    if (waiting) { link.resume(waiting); return; }
     const saved = localStorage.getItem(STORAGE_KEY);
     if (!saved) return;
     call<Status>("/" + encodeURIComponent(saved))
-      .then((s) => { setToken(saved); setStatus(s); setEarlier(true); setStep(s.unlocked ? "done" : s.status === "collecting" ? "running" : "teaser"); })
+      .then((s) => { setToken(saved); setContact(loadContact(saved)); setStatus(s); setEarlier(true); setStep(s.unlocked ? "done" : s.status === "collecting" ? "running" : "teaser"); })
       .catch(() => localStorage.removeItem(STORAGE_KEY));
   }, []);
+
+  // Email-first: the quiz is saved on the check, as there is no unlock step to carry it.
+  useEffect(() => {
+    if (!emailFirst || !token || !Object.keys(quiz).length) return;
+    const id = window.setTimeout(() => {
+      call("/" + encodeURIComponent(token) + "/quiz", { quiz }).catch(() => { /* kept in localStorage */ });
+    }, 800);
+    return () => window.clearTimeout(id);
+  }, [emailFirst, token, quiz]);
+
+  // Email-first: once the check is done, wait for the collect run to send the report.
+  useEffect(() => {
+    if ((step !== "teaser" && step !== "done") || !token || !contact || status?.report_sent !== false) return;
+    let tries = 0;
+    let stop = false;
+    let timer = 0;
+    const tick = async () => {
+      try {
+        const s = await call<Status>("/" + encodeURIComponent(token));
+        if (stop) return;
+        setStatus(s);
+        if (s.report_sent !== false) return;
+      } catch { /* try again */ }
+      if (!stop && ++tries < 40) timer = window.setTimeout(tick, POLL_MS * 3);
+    };
+    timer = window.setTimeout(tick, POLL_MS * 3);
+    return () => { stop = true; window.clearTimeout(timer); };
+  }, [step, token, contact, status?.report_sent]);
+
+  // A check this browser asked for by email is now running.
+  const began = (next: string, to: string, existing = false) => {
+    localStorage.setItem(STORAGE_KEY, next);
+    saveContact(next, to);
+    setContact({ to });
+    setEarlier(existing);
+    setToken(next);
+    setStatus(null);
+    focusNext.current = "#audit-running-title";
+    setStep("running");
+  };
+
+  const link = useEmailLink({
+    step, hours: config.confirm_hours, hasForm: services.length > 0, run, human, began, setError,
+    go: setStep, focus: (selector) => { focusNext.current = selector; },
+  });
+
+  useEffect(() => {
+    if (!focusNext.current) return;
+    let tries = 0;
+    const id = window.setInterval(() => {
+      const el = focusNext.current ? document.querySelector<HTMLElement>(focusNext.current) : null;
+      if (el || ++tries > 30) {
+        window.clearInterval(id);
+        focusNext.current = null;
+        el?.focus();
+      }
+    }, 50);
+    return () => window.clearInterval(id);
+  }, [step, emailFirst, link.linkGone, link.linkFailed, link.preview]);
 
   // Poll while ChatGPT answers.
   useEffect(() => {
@@ -165,7 +229,7 @@ export default function AiAudit() {
         const s = await call<Status>("/" + encodeURIComponent(token));
         if (stop) return;
         setStatus(s);
-        if (s.status === "failed") { setError(MESSAGES.try_later); localStorage.removeItem(STORAGE_KEY); setStep("find"); return; }
+        if (s.status === "failed") { setError(MESSAGES.try_later); localStorage.removeItem(STORAGE_KEY); clearContact(); setStep("find"); return; }
         if (s.status !== "collecting") { setStep("teaser"); return; }
       } catch { /* keep polling */ }
       if (!stop) window.setTimeout(tick, POLL_MS);
@@ -177,9 +241,10 @@ export default function AiAudit() {
   const find = (e: { preventDefault(): void }) => {
     e.preventDefault();
     run(async () => {
-      const r = await call<{ found: boolean; listing?: Listing; signature?: string; reason?: string }>("/lookup", {
+      const r = await call<{ found: boolean; listing?: Listing; signature?: string; reason?: string; fast_route_domain?: string | null }>("/lookup", {
         turnstile: await human(), name, town,
       });
+      setFastDomain(r.fast_route_domain || null); // email-first only: the server's fast-route rule for this listing
       if (r.found && r.listing) { setListing(r.listing); setSignature(r.signature || ""); setNotice(""); setStep("confirm"); }
       else {
         setListing(null); setSignature(""); setForm({ title: name });
@@ -207,8 +272,13 @@ export default function AiAudit() {
     website: form.website || "", category: form.category || "",
   });
 
+  // Email-first: only a signed Google listing's website can skip the link (the server decides).
+  const fast = listing ? fastDomain : null;
+  const linkRoute = emailFirst && !matchesDomain(unlock.email, fast);
+
   const start = (e: { preventDefault(): void }) => {
     e.preventDefault();
+    const contactSent = emailFirst;
     run(async () => {
       const inputs: Inputs = {
         brand: form.brand || "", variations: lines(form.variations || ""), address: form.address || "",
@@ -216,25 +286,74 @@ export default function AiAudit() {
         towns: lines(form.towns || ""), services: services.filter((s) => s.on).map((s) => s.name),
       };
       if (!inputs.towns.length || !inputs.services.length) throw new ApiError("inputs");
-      const r = await call<{ token: string; existing?: boolean }>("/start", {
-        turnstile: await human(), listing: listing || manualListing(), signature, inputs,
-      });
-      localStorage.setItem(STORAGE_KEY, r.token);
-      setEarlier(!!r.existing);
-      setToken(r.token);
+      let r: Started;
+      try {
+        r = await call<Started>("/start", {
+          turnstile: await human(), listing: listing || manualListing(), signature, inputs,
+          ...(contactSent ? { contact: { name: unlock.name, email: unlock.email.trim(), marketing_consent: unlock.consent } } : {}),
+        });
+      } catch (err) {
+        if (err instanceof ApiError && err.code === "reload") {
+          // The switch went on after this page loaded: show the email fields.
+          const c = await fetchConfig();
+          if (!c || !c.email_first) throw new ApiError("config"); // no fields to show, so say refresh
+          setConfig(c);
+          focusNext.current = "#audit-name";
+        }
+        throw err;
+      }
+      if ("pending" in r && r.pending) {
+        link.waitFor({
+          handle: r.handle, to: maskEmail(unlock.email.trim()), brand: inputs.brand, sentAt: Date.now(),
+          wait: r.resend_after_seconds ?? config.resend_after_seconds, sendsLeft: r.sends_left ?? config.max_sends - 1,
+          hours: config.confirm_hours,
+        });
+        return;
+      }
+      const started = r as { token: string; existing?: boolean; route?: string };
+      if (contactSent && started.route === "domain") { began(started.token, maskEmail(unlock.email.trim()), !!started.existing); return; }
+      // No route: the switch went off after this page loaded, so today's flow (the gate is pre-filled).
+      if (contactSent) loadConfig().then(setConfig);
+      localStorage.setItem(STORAGE_KEY, started.token);
+      setEarlier(!!started.existing);
+      setToken(started.token);
       setStatus(null);
       setStep("running");
-    }, { label: "Writing your questions and sending them to ChatGPT…", seconds: 25 });
+    }, linkRoute
+      ? { label: "Sending your confirmation email…", seconds: 8 }
+      : { label: "Writing your questions and sending them to ChatGPT…", seconds: 25 });
   };
 
   const sendReport = (e: { preventDefault(): void }) => {
     e.preventDefault();
     run(async () => {
-      const r = await call<{ report_url: string; email_sent: boolean }>(
-        "/" + encodeURIComponent(token) + "/unlock",
-        { name: unlock.name, email: unlock.email, marketing_consent: unlock.consent, quiz },
-      );
-      setResult(r);
+      const path = "/" + encodeURIComponent(token) + "/unlock";
+      const body = { name: unlock.name, email: unlock.email, marketing_consent: unlock.consent, quiz };
+      let r: { report_url: string; email_sent: boolean } | PendingShape;
+      if (emailFirst) {
+        // A check started before the switch went on: the address is confirmed by link first.
+        r = await call(path, { ...body, turnstile: await human() });
+      } else {
+        try {
+          r = await call(path, body);
+        } catch (err) {
+          if (!(err instanceof ApiError && err.code === "verification")) throw err;
+          const c = await fetchConfig(); // 403 here means the switch went on since this page loaded
+          if (!c) throw new ApiError("config");
+          setConfig(c);
+          if (!c.email_first) throw err;
+          r = await call(path, { ...body, turnstile: await human() });
+        }
+      }
+      if ("pending" in r && r.pending) {
+        link.waitFor({
+          handle: r.handle, to: maskEmail(unlock.email.trim()), brand: status?.brand || "", sentAt: Date.now(),
+          wait: r.resend_after_seconds ?? config.resend_after_seconds, sendsLeft: r.sends_left ?? config.max_sends - 1,
+          hours: config.confirm_hours,
+        });
+        return;
+      }
+      setResult(r as { report_url: string; email_sent: boolean });
       setStep("done");
     });
   };
@@ -242,8 +361,13 @@ export default function AiAudit() {
   const restart = () => {
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(QUIZ_KEY);
+    localStorage.removeItem(QUIZ_FOR_KEY);
+    quizOwner.current = null;
+    clearContact();
+    link.reset();
     setQuiz({});
     setToken(""); setStatus(null); setEarlier(false); setListing(null); setSignature(""); setResult(null); setError("");
+    setContact(null); setFastDomain(null);
     setStep("find");
   };
 
@@ -262,11 +386,14 @@ export default function AiAudit() {
   const fade = { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -16 },
     transition: { duration: 0.35 } };
   const progress = status && status.total ? Math.round((status.received / status.total) * 100) : 0;
+  // Email-first: the report goes by email only, so the teaser says where instead of asking.
+  const emailed = !!contact || (emailFirst && !!status && (status.unlocked || status.report_sent === true));
+  const reportSent = !!status && (status.report_sent === true || status.unlocked);
 
   return (
     <div className="audit">
       {error && <p className="audit-error" role="alert">{error}</p>}
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait" initial={false}>
         {step === "find" && (
           <motion.form key="find" className="audit-card" onSubmit={find} {...fade}>
             <h2>Find your business</h2>
@@ -338,14 +465,34 @@ export default function AiAudit() {
               <input type="checkbox" required checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
               <span><strong>These are the services I offer and the towns I cover.</strong> The report is only as good as this list.</span>
             </label>
-            <button className="btn btn--primary btn--lg" disabled={busy || !confirmed || !services.some((s) => s.on)}>{busy ? "Writing your questions…" : "Run my free audit →"}</button>
+            {emailFirst && <AuditContact value={unlock} onChange={setUnlock} domain={fast} />}
+            <button className="btn btn--primary btn--lg" disabled={busy || !confirmed || !services.some((s) => s.on)}>
+              {linkRoute
+                ? (busy ? "Sending your link…" : "Email me my link →")
+                : (busy ? "Writing your questions…" : "Run my free audit →")}
+            </button>
             {working && <WorkingGauge {...working} />}
           </motion.form>
         )}
 
+        {step === "inbox" && link.pending && (
+          <motion.div key="inbox" className="audit-card" {...fade}>
+            <AuditInbox pending={link.pending} hours={config.confirm_hours} expired={link.linkGone} note={link.inboxNote} busy={busy}
+              onResend={link.resend} onChange={link.changeEmail} onRestart={link.backToForm} />
+          </motion.div>
+        )}
+
+        {step === "landing" && (
+          <motion.div key="landing" className="audit-card" {...fade}>
+            <AuditLanding preview={link.preview} failed={link.linkFailed}
+              message={MESSAGES[link.linkFailed] || MESSAGES.try_later} hours={config.confirm_hours} busy={busy} working={working}
+              onStart={link.confirmLink} onRetry={link.retry} onRestart={link.leaveLink} />
+          </motion.div>
+        )}
+
         {step === "running" && (
           <motion.div key="running" className="audit-card" {...fade}>
-            <h2>Asking ChatGPT…</h2>
+            <h2 id="audit-running-title" tabIndex={-1}>Asking ChatGPT…</h2>
             <p className="audit-help">This usually takes 1 to 3 minutes. You can leave this page open, or come back later.</p>
             <div className="audit-gauge">
               <AnimatedCircularProgressBar value={progress} gaugePrimaryColor="var(--cyan-lt)"
@@ -388,7 +535,19 @@ export default function AiAudit() {
               <p>Question 4 · I need someone reliable for …</p>
             </div>
 
-            {step === "teaser" && (
+            {emailed ? (
+              <div className="audit-done" role="status" aria-live="polite">
+                {/* report_sent means some contact on the check was sent it, not necessarily this one */}
+                {!contact ? (
+                  <p>The full report for this check has been emailed to the address that asked for it.</p>
+                ) : reportSent ? (
+                  <p>Your full report is on its way to {contact.to ? <strong>{contact.to}</strong> : "the address you confirmed"}. Check your inbox shortly.</p>
+                ) : (
+                  <p>We'll email your full report to {contact.to ? <strong>{contact.to}</strong> : "the address you confirmed"} when it's ready.</p>
+                )}
+                <p className="audit-small">It has every question, every answer and the sources ChatGPT used. Not there? Check your spam or promotions folder.</p>
+              </div>
+            ) : step === "teaser" && (
               <form className="audit-unlock" onSubmit={sendReport}>
                 <h3>Get the full report by email</h3>
                 <p className="audit-help">Every question, every answer, the sources ChatGPT used, and who it recommends.</p>
@@ -407,7 +566,7 @@ export default function AiAudit() {
               </form>
             )}
 
-            {step === "done" && (
+            {!emailed && step === "done" && (
               <div className="audit-done" aria-live="polite">
                 {result && !result.email_sent
                   ? <p>We couldn't send the email just now, but your report is ready:</p>

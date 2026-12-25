@@ -254,3 +254,73 @@ Results:
 - [x] FAQ adds three full reports per email address in 30 days.
 - [x] "Up to 20 questions" on the page, meta, tool card, AI SEO page, homepage, blog and `llms.txt`; the FAQ says the report shows how many were asked.
 - [x] `npm run build` complete; FAQPage JSON-LD parses and all 7 answers match the page text; no sideways scroll at 1440 or 390.
+
+## Free AI visibility check: email confirmation step, frontend (2026-12-25)
+
+Plan (branch `claude/busy-brown-a2tgao`, restarted from main at 4c86830; backend read only, its switches stay off; production used only for one read of `GET /public/audit/config`, which answered `email_first: false, fast_route: false`):
+
+- [x] Mode: `AiAudit.tsx` reads `GET /config` on load. If it fails or `email_first` is false, the flow is today's, request for request.
+- [x] Email-first "Check your details": name, email and the marketing tick box (moved from the gate, same wording) before the run button, with one line on the confirmation link (and the fast-route domain from `/lookup` when the server gives one).
+- [x] Link route, "Check your inbox": masked address, spam hint, Resend (countdown from `resend_after_seconds`, `sends_left`), "Use a different email" (cancel, back to the form; a cancel that lost to a confirmation goes on to the results). Polls `GET /requests/{handle}` every 5 s and at once on `visibilitychange`, `focus` and `pageshow`. Pending state in `localStorage` (`cd_audit_pending`), cleared when confirmed, expired or cancelled.
+- [x] Confirm landing (`?confirm=`): `POST /confirm/preview`, then "Start my check for {brand}" with the towns and a Turnstile-backed button that posts `/confirm`. Never on page load. Success goes to the running state and strips `?confirm=` with `history.replaceState`. Friendly 410, 429 and 503 messages.
+- [x] Teaser with email-first on: no gate and no "Open the report"; "We've emailed your full report to j***@domain" once `report_sent`, else "We'll email it when it's ready". Quiz answers also go to `POST /{token}/quiz`.
+- [x] Switch flipped mid-session: 409 `reload` reloads `/config` and shows the email fields; a check started before the switch can still unlock (Turnstile, pending shape, 409 `confirm_required`).
+- [x] Copy: How it works step 4, the "What happens to my details?" FAQ and the compare column in wording true in both modes; `content.ts` and the FAQ JSON-LD match the page word for word. UK English, no em or en dashes. `privacy.astro` and the privacy blurb under the tool untouched (awaiting Ed).
+- [x] Accessibility: labels, `aria-live` status, focus moved to the new state's heading, works at 390px.
+
+Acceptance criteria:
+- `npm run build` passes; FAQPage JSON-LD parses and each answer appears word for word on the page.
+- Playwright against the built site with the API mocked (route interception, deviceScaleFactor 1), at 1440 and 390: (a) mode off, whole flow as before including the gate and "Open the report", and no `contact` or `turnstile` sent where today's page sends none; (b) link route: pending, resend countdown, cancel, confirmed by poll, running; (c) confirm landing: preview, button, success, URL cleaned, and a plain load never calls `/confirm`; (d) fast route; (e) expired link; (f) 409 `reload` mid-session; (g) a reload resumes the pending state. No sideways scroll at 390px.
+- Screenshots of each key state in the scratchpad (`fe-*.png`).
+
+Results (25 Dec):
+- [x] Built in `src/components/AiAudit.tsx` with small helpers: `audit-api.ts` (client, messages, mode, pending and contact storage, masking), `AuditContact.tsx` (email fields), `AuditInbox.tsx` ("Check your inbox" and its expired state), `AuditLanding.tsx` (the confirm page), `use-email-link.ts` (inbox and landing logic), `use-request-poll.ts` (5 s poll plus `visibilitychange`, `focus`, `pageshow`).
+- [x] Decisions: `?confirm=` is removed on success and on a dead link, so a reload before pressing the button still works; the run button reads "Email me my link" unless the address matches the fast-route domain from `/lookup` (the server still decides); only the masked address is stored; the confirm page never knows the address, so its teaser says "the address you confirmed"; a page loaded with the switch off sends the gate exactly as today and retries with Turnstile only after a 403, when `/config` now says on.
+- [x] Copy: How it works step 4 now reads "We email you a link to the full report, with every question, answer and source."; the details FAQ adds "If we email you a link to confirm your address, your report goes out once you’ve used it."; the compare column already said "with the link sent by email", true in both modes, so it is unchanged. The privacy blurb under the tool is unchanged (its new wording waits for Ed, L8).
+- [x] Found and fixed: at 390px the "Check your details" card was wider than the screen (the services fieldset kept its min-content width), so text and fields were cut off on main too. `.audit-card` and `.svc-picker` now use `minmax(0, 1fr)` and the fieldset `min-width: 0`. Also `AnimatePresence initial={false}`, so the first card is no longer server-rendered at `opacity: 0` (the lesson on hidden SSR content).
+- [x] `npm run build`: 71 pages, complete. FAQPage JSON-LD: 7 of 7 answers match the page word for word. No em or en dashes in the page text. `tsc --noEmit` clean for the changed files (one unrelated existing error in `hero-3.tsx`).
+- [x] Playwright (scratchpad `fe-test.mjs`, built site, API and Turnstile mocked, deviceScaleFactor 1, 1440 and 390): off, `/config` failing, link route, confirm landing, fast route, expired link and expired request, 409 `reload` and an old check unlocking after the switch, reload resuming the inbox, and a cancel that lost to a confirmation. All pass at both widths with no sideways scroll at any screenshot. With the switch off, every API call except the new `GET /config` is identical (method, path and body) to main's build. `POST /confirm` appears only after the button press.
+- [ ] Not done here: real inboxes (Gmail, Outlook Safe Links, iCloud), real phones (iOS Mail to Safari and back, Gmail app on Android), the real Turnstile widget in an in-app browser. Needs the app's I4 run with the switch on in a test setup.
+
+## Free AI visibility check: email confirmation fixes from review (2026-12-25)
+
+An independent review of 6592bc8 found it safe with the switch off, but asked for these fixes before email-first goes on. Same rules: site repo only, no backend changes, no deploy, no PR, and a Playwright probe for each fix.
+
+Plan:
+- [x] 1. The confirm secret must not reach analytics. An inline script at the top of this page's `<head>` (new `head-start` slot in `BaseLayout`, ahead of every stylesheet, font and script) moves `?confirm=` into `sessionStorage` (`cd_audit_confirm`, plus a window variable) and removes it with `history.replaceState`. The component reads it from there, so a reload still works. It is cleared on success, on 410 and on "Start again". `CookieBanner` passes `page_location` without `confirm` to `gtag('config')`. The page sets `<meta name="referrer" content="strict-origin">`.
+- [x] 2. During 409 and 403 recovery, `/config` gets a 5 s timeout (AbortController). If it fails, or a 409 comes with the switch still off, the page says to refresh rather than leaving a stuck button or a step with no fields.
+- [x] 3. Inbox poll: network errors and 5xx back off (5, 10, 20, 40, then 60 s). It stops after the link's lifetime (`confirm_hours` from `sentAt`) or after 30 minutes hidden, and starts again on focus or visibility. Wake-ups less than 1 s after the last poll are merged.
+- [x] 4. Email field: the hint sits outside the `<label>`, so the field's name is just "Email" and the hint is read through `aria-describedby`.
+- [x] 5. A `cd_audit_pending` entry older than its `confirm_hours` is dropped on load, so the saved check (`cd_audit`) shows.
+- [x] 6. The teaser no longer says "We've emailed your report", because `report_sent` can mean another contact was sent it. It now says "Your full report is on its way to j***@domain. Check your inbox shortly."
+- [x] 7. Quiz answers are tied to their check (`cd_audit_quiz_for`). Answers saved by main without that key belong to the check saved at load, so visitors partway through keep them. A different check starts with a fresh quiz.
+- [x] 8. (Coordinator follow-up) A double tap on "Start my check" sends one `POST /confirm`. Once one has started the check, any later 410 or error is ignored.
+
+Acceptance criteria:
+- `npm run build` passes, and the FAQPage JSON-LD matches the page text.
+- Each fix has a Playwright probe in `fe-test.mjs`. The full suite and the reviewer's probes pass at 1440 and 390.
+- With the switch off, the API calls match main's build exactly, apart from `GET /config`.
+
+Results (25 Dec):
+- [x] `npm run build` is complete, and the FAQPage JSON-LD matches the page: 7 of 7 answers, word for word. There are no em or en dashes in the added lines, and `tsc` reports no errors in the changed files.
+- [x] New probes, all passing at 1440 and 390:
+  - `galeak2`: GA consent granted, with a `?confirm=` link. No request after the document carries the secret in its URL or Referer. gtag.js and Turnstile both load after the strip and see only the clean URL.
+  - `gabelt`: the head script is removed, and `gtag('config')` still gets a clean `page_location`.
+  - `confighang`: a 409, then `/config` hangs. After about 6 s the page shows "refresh" and the button works again.
+  - `pollback`: polls under repeated 503s are spaced 5, 10 and 20 s apart. Polling stops after the lifetime and resumes on focus.
+  - `pollhidden`: polling stops after 30 minutes hidden and resumes when the tab is visible again.
+  - `emailname`: the accessible name is exactly "Email".
+  - `stale`: a 25-hour-old pending entry is dropped and the results show.
+  - `second`: the "on its way" wording.
+  - `quizkey`: check B never receives A's answers.
+  - `doubletap`: one `/confirm` per double tap.
+  - `doubletap410` and `doubletap503`: the in-flight guard is cut out of the bundle so two calls really go. The first returns 200 and the second a late 410 or 503, and the page stays running.
+- [x] Full `fe-test.mjs`: 44 pass, 0 fail (22 scenarios at 1440 and 390). Reviewer's `probe.mjs` (run at both widths): 22 pass, 0 fail.
+- [x] Switch off: on `off` and `configfail` at 1440, the API calls match main's build exactly (12 calls each, by method, path and body), apart from `GET /config`.
+
+### Referrer policy and empty business name (two small tweaks)
+- [x] Referrer policy is now `strict-origin-when-cross-origin` (confirmed in the built `dist/ai-visibility-audit/index.html`).
+- [x] Confirm page with no business name: heading reads "Your free check" and the button "Start my free check" (checked at 1440 and 390).
+- [x] `npm run build` passes. Reviewer's probes: 22 pass, 0 fail.
+- [ ] `fe-test.mjs`: 42 of 44 pass. `galeak2` fails at both widths: the browser fetches same-origin CSS and images before the head script runs, so under the new policy their Referer includes `?confirm=`. No other site receives it. To close it, keep `strict-origin` in the meta tag and have the head script relax it after stripping.
+- Referrer policy put back to `strict-origin`; probes 22 of 22; `galeak2` passed 7 of 12 runs, each failure being the same-origin `favicon-32x32.png` request carrying `?confirm=` in its Referer.

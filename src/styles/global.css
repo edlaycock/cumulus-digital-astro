@@ -4149,7 +4149,7 @@ h1.headline em,
 .audit-container { max-width: 760px; }
 .audit-card {
   background: var(--white); border: 1px solid var(--lt-rule); border-radius: var(--radius-card);
-  padding: clamp(1.5rem, 4vw, 2.5rem); display: grid; gap: 1rem;
+  padding: clamp(1.5rem, 4vw, 2.5rem); display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem;
 }
 .audit-card h2, .audit-card h3 { font-family: var(--font-h); color: var(--lt-text); margin: 0; }
 .audit-field { display: grid; gap: .35rem; font-weight: 600; color: var(--lt-text); }
@@ -4275,7 +4275,7 @@ h1.headline em,
 .audit-gauge--working .acpb { width: 7rem; height: 7rem; font-size: 1.15rem; }
 
 /* Services picker on "Check your details" (components/ServicesPicker.tsx) */
-.svc-picker { border: 0; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.svc-picker { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; min-width: 0; }
 .svc-picker legend { font-weight: 700; color: var(--lt-text); padding: 0; margin-bottom: .2rem; }
 .svc-picker__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
 .svc-chip { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .8rem; border: 1px solid var(--field-border); border-radius: 999px; cursor: pointer; color: var(--lt-muted); text-decoration: line-through; background: var(--white); }
@@ -4288,6 +4288,13 @@ h1.headline em,
 .svc-preview { background: var(--grey-50); border-left: 3px solid var(--cyan-lt); border-radius: 8px; padding: .8rem 1rem; }
 .svc-preview ul { margin: .4rem 0 0; padding-left: 1.1rem; color: var(--lt-body); }
 .audit-confirm { background: var(--wash); border-radius: 10px; padding: .9rem 1rem; }
+/* Long business names in the button wrap rather than push the card wider */
+.audit-card .btn--wrap { white-space: normal; text-align: center; max-width: 100%; }
+.audit-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; }
+.audit-actions .btn[disabled] { opacity: .55; cursor: not-allowed; }
+.audit-link[disabled] { opacity: .55; cursor: not-allowed; }
+/* Headings take focus only so screen readers follow the change of state */
+.audit-card h2[tabindex]:focus { outline: none; }
 .audit-card .btn--primary[disabled] { opacity: .45; cursor: not-allowed; }
 
 /* ---- Free check page: sections under the tool (components/audit/) ---- */
