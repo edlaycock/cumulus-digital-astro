@@ -1,0 +1,19 @@
+---
+import { diySteps } from './content';
+---
+<section class="section audit-more" aria-labelledby="diy-title">
+  <div class="container audit-narrow">
+    <div class="section-header">
+      <p class="section-label">Check it yourself</p>
+      <h2 class="section-title" id="diy-title">You can run a rough<br />version by <em>hand</em>.</h2>
+      <p class="section-sub">
+        It takes longer and you'll get fewer answers, but it's a good habit. Here's how we'd do it.
+      </p>
+    </div>
+    <ol class="audit-diy">
+      {diySteps.map((s) => (
+        <li><h3>{s.title}</h3><p>{s.body}</p></li>
+      ))}
+    </ol>
+  </div>
+</section>

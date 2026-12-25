@@ -3,18 +3,24 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import AiAudit from '../components/AiAudit';
 import AiOrbit from '../components/AiOrbit.astro';
+import SampleReport from '../components/audit/SampleReport.astro';
+import AuditHowItWorks from '../components/audit/AuditHowItWorks.astro';
+import AuditScoring from '../components/audit/AuditScoring.astro';
+import AuditDiy from '../components/audit/AuditDiy.astro';
+import AuditFaq from '../components/audit/AuditFaq.astro';
+import AuditCompare from '../components/audit/AuditCompare.astro';
 ---
 
 <BaseLayout
   title="Free AI Visibility Check: Does ChatGPT Recommend Your Business? | Cumulus Digital"
-  description="Free check for UK local businesses: we ask ChatGPT 20 questions your customers ask and show how often it recommends you, and who it recommends instead."
+  description="Free check for UK local businesses: we ask ChatGPT up to 20 questions your customers ask and show how often it recommends you, and who it recommends instead."
 >
   <PageHero
     glass
     eyebrow="Free AI visibility check"
-    lede="More customers now ask ChatGPT, Gemini and the other AI assistants who to call. We ask ChatGPT 20 questions your customers would ask, and show you how often it names you, and who it names instead."
+    lede="More customers now ask an AI assistant who to call. This free check asks ChatGPT up to 20 questions your customers would ask, and shows you how often it names you, and who it names instead."
   >
-    Does AI <em class="glow">recommend</em> your business?
+    Does ChatGPT <em class="glow">recommend</em> your business?
     <Fragment slot="actions">
       <a class="btn btn--primary btn--lg" href="#audit">Run my free check →</a>
     </Fragment>
@@ -33,4 +39,24 @@ import AiOrbit from '../components/AiOrbit.astro';
       </p>
     </div>
   </section>
+
+  <section class="section audit-more" style="background:var(--grey-50)" aria-labelledby="report-title">
+    <div class="container">
+      <div class="section-header">
+        <p class="section-label">What you get</p>
+        <h2 class="section-title" id="report-title">What the full<br />report <em>shows</em>.</h2>
+        <p class="section-sub">
+          On the page you see your score and the businesses ChatGPT named instead. We email you a
+          link to the full report, which looks like this.
+        </p>
+      </div>
+      <SampleReport />
+    </div>
+  </section>
+
+  <AuditHowItWorks />
+  <AuditScoring />
+  <AuditDiy />
+  <AuditFaq />
+  <AuditCompare />
 </BaseLayout>

@@ -224,3 +224,33 @@ Confirmed by Ed on 22 Dec 2026:
 - [x] About page meta description and opening line lead with web design.
 - [x] The SEO service is titled "SEO" on the homepage card, `/services/`, the contact form options and `llms-full.txt`. URLs and anchors are unchanged.
 - [ ] Merge and confirm the new wording live.
+
+## Free AI visibility check: honest claims, links, fuller page (2026-12-24)
+
+Plan (branch `claude/busy-brown-a2tgao`; backend read only):
+
+- [x] Claims: title and meta already said ChatGPT; h1, lede and orbit caption now say the free check asks ChatGPT. `AiAudit.tsx` pitch no longer promises Maps top 3 or that ChatGPT will recommend you. Orbit stays as decoration.
+- [x] Links to `/ai-visibility-audit/`: text links on `/services/ai-seo/` (hero and closer, paid audit button kept as the only primary), a line under the homepage FAQ, a sentence in `how-to-get-cited-by-ai`, and `public/llms.txt` key pages.
+- [x] Below the tool card (`src/components/audit/`): example report (made-up plumber, only sections the real report has), how it works, how it's scored, check it yourself, FAQ with FAQ JSON-LD, free check vs working with us.
+- [x] Facts checked against `public_audit_service.py`, `public_audit_report.py`, `report.html` and `public_audit_guards.py`. Scoring: an answer counts if it names the business (or a variation) or links to its site; the report badges each answer Named 1st/2nd…, Listed or Missing; bands Strong 70%+, Fair 40 to 69%, Weak under 40%.
+
+Results:
+- [x] `npm run build`: 71 pages, complete. No test or lint scripts exist.
+- [x] Built `/ai-visibility-audit/`: Gemini, Perplexity and Claude don't appear in the page text; Grok and Copilot only as the hidden orbit labels; AI Overviews only in the "working with us" column.
+- [x] FAQPage JSON-LD parses, 7 questions, each answer appears word for word on the page.
+- [x] Screenshots at 1440px and 390px: no sideways scroll on `/ai-visibility-audit/`, `/services/ai-seo/` or `/`. Tool card still directly under the hero.
+- [ ] Review the copy and check the Vercel preview, then merge.
+
+### Review fixes on `5508ce2` (2026-12-24)
+
+- [x] FAQ privacy answer ends "See our privacy notice." (`/privacy/` doesn't cover the free check yet; `privacy.astro` left alone).
+- [x] Removed "most people use" from the orbit caption and the FAQ (and so the JSON-LD).
+- [x] Orbit caption no longer cut off on phones: `max-width: min(26rem, calc(100vw - 2rem))`. Caption box at 390px is x 16 to 374; at 1440px, 512 to 928.
+- [x] "it can search the web as it goes" (the backend doesn't force a web search).
+- [x] Sample names are invented: Quillbrook Plumbing, Tollwick Plumbers, Larkspire Heating, Ottercombe Gas Services. A web search for each found no UK firm with that name.
+- [x] The email carries a link to the full report: copy on the page, How it works step 4 and the compare column say so.
+- [x] Sample rivals chart matches the real one: "You" first, bar widths out of answers received, with the report's note under it.
+- [x] Scoring explains all five badges, including "Mentioned" and "No answer".
+- [x] FAQ adds three full reports per email address in 30 days.
+- [x] "Up to 20 questions" on the page, meta, tool card, AI SEO page, homepage, blog and `llms.txt`; the FAQ says the report shows how many were asked.
+- [x] `npm run build` complete; FAQPage JSON-LD parses and all 7 answers match the page text; no sideways scroll at 1440 or 390.

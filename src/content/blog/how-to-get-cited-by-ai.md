@@ -112,6 +112,8 @@ A Surrey business with a complete, active, well reviewed profile routinely beats
 
 Ask them. It's the simplest and most revealing test in modern marketing, and almost nobody does it. Put "best [your trade] in [your town]" to ChatGPT, Perplexity and Gemini. Search your own services on Google and see whose names the AI Overview gives. If it's not you, the sections above are the gap.
 
+If you'd rather not do it by hand, our [free AI visibility check](/ai-visibility-audit/) asks ChatGPT up to 20 questions a customer might ask about your trade and towns, then shows how often it names you and who it names instead.
+
 While you're at it, keep the site looking alive. AI answers lean towards current sources, and a website untouched since 2021 reads as abandoned to a machine deciding whom to trust. Refresh your key pages a few times a year and date things honestly.
 
 Your analytics will tell you when the work starts paying off: visits arriving from chatgpt.com, perplexity.ai and gemini.google.com. That traffic converts unusually well, because the AI has already made the recommendation for you.

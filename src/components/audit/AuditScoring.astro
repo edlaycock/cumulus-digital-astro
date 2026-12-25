@@ -1,0 +1,27 @@
+---
+import { scoring } from './content';
+---
+<section class="section audit-more" style="background:var(--grey-50)" aria-labelledby="score-title">
+  <div class="container audit-narrow">
+    <div class="section-header">
+      <p class="section-label">How the result is scored</p>
+      <h2 class="section-title" id="score-title">What counts as<br />being <em>recommended</em>.</h2>
+      <p class="section-sub">
+        An answer counts for you when ChatGPT names your business, or another name you trade
+        under, or links to your website. Your score is the number of answers that count, out of
+        the answers that came back.
+      </p>
+    </div>
+    <ul class="audit-states" role="list">
+      {scoring.map((s) => (
+        <li><span class={`sr-badge sr-badge--${s.tone}`}>{s.badge}</span><p>{s.body}</p></li>
+      ))}
+    </ul>
+    <p class="audit-note">
+      The report labels the score Strong at 70% and over, Fair from 40% to 69%, and Weak below 40%.
+      It also lists the websites ChatGPT linked to most across all the answers, and says whether
+      your own website was one of them. If some answers don't come back in time, the score is out
+      of the ones that did, and the report says so.
+    </p>
+  </div>
+</section>

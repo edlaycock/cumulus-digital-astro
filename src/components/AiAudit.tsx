@@ -224,7 +224,7 @@ export default function AiAudit() {
       setToken(r.token);
       setStatus(null);
       setStep("running");
-    }, { label: "Writing your 20 questions and sending them to ChatGPT…", seconds: 25 });
+    }, { label: "Writing your questions and sending them to ChatGPT…", seconds: 25 });
   };
 
   const sendReport = (e: { preventDefault(): void }) => {
@@ -325,7 +325,7 @@ export default function AiAudit() {
         {step === "check" && (
           <motion.form key="check" className="audit-card" onSubmit={start} {...fade}>
             <h2>Check your details</h2>
-            <p className="audit-help">We'll write 20 questions a customer might ask ChatGPT, then see whether it recommends you.</p>
+            <p className="audit-help">We'll write up to 20 questions a customer might ask ChatGPT, then see whether it recommends you.</p>
             {field("brand", "Business name")}
             {field("variations", "Other names people use", { hint: "Separate with commas" })}
             {field("towns", "Towns you serve", { hint: "Up to three, separated with commas. Delete any you don't cover and add the ones you most want work in." })}
@@ -351,7 +351,7 @@ export default function AiAudit() {
               <AnimatedCircularProgressBar value={progress} gaugePrimaryColor="var(--cyan-lt)"
                 gaugeSecondaryColor="var(--lt-border)" className={progress > 0 ? "" : "acpb--waiting"}
                 label={progress > 0 ? "Answers received" : "Waiting for ChatGPT's first answers"} />
-              <p aria-live="polite">{status && status.received > 0 ? `${status.received} of ${status.total} answers in` : "ChatGPT is answering your 20 questions…"}</p>
+              <p aria-live="polite">{status && status.received > 0 ? `${status.received} of ${status.total} answers in` : "ChatGPT is answering your questions…"}</p>
             </div>
             <VisibilityQuiz answers={quiz} onAnswer={answer} />
           </motion.div>
@@ -425,7 +425,7 @@ export default function AiAudit() {
             )}
             <section className="audit-pitch">
               <h3>More than AI search</h3>
-              <p className="audit-help">Cumulus Digital looks after the whole picture: we review and rebuild websites, run Google Ads and Facebook and Instagram campaigns, get you into the Google Maps top 3, and make sure ChatGPT recommends you.</p>
+              <p className="audit-help">Cumulus Digital looks after the whole picture: we review and rebuild websites, run Google Ads and Facebook and Instagram campaigns, and work on getting you into the Google Maps top 3 and recommended by ChatGPT.</p>
               <a className="btn btn--primary btn--lg" href="/contact/">Book a free call →</a>
             </section>
             <button type="button" className="audit-link" onClick={restart}>Audit another business</button>

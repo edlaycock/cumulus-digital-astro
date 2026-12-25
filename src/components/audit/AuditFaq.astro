@@ -1,0 +1,31 @@
+---
+import FaqSchema from '../FaqSchema.astro';
+import { faqs } from './content';
+
+// Split an answer around its link text so the visible copy matches the schema word for word.
+const parts = (f: (typeof faqs)[number]) => {
+  if (!('link' in f) || !f.link) return null;
+  const at = f.a.indexOf(f.link.text);
+  return at < 0 ? null : { before: f.a.slice(0, at), after: f.a.slice(at + f.link.text.length), link: f.link };
+};
+---
+<FaqSchema faqs={faqs.map(({ q, a }) => ({ q, a }))} />
+<section class="section audit-more" style="background:var(--grey-50)" aria-labelledby="faq-title">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-label">Common questions</p>
+      <h2 class="section-title" id="faq-title">About the<br />free <em>check</em>.</h2>
+    </div>
+    <div class="faq-list">
+      {faqs.map((f) => {
+        const p = parts(f);
+        return (
+          <details class="faq-item">
+            <summary>{f.q}</summary>
+            {p ? <p>{p.before}<a href={p.link.href}>{p.link.text}</a>{p.after}</p> : <p>{f.a}</p>}
+          </details>
+        );
+      })}
+    </div>
+  </div>
+</section>

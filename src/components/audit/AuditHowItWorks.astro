@@ -1,0 +1,20 @@
+---
+import { howItWorks } from './content';
+---
+<section class="section audit-more" aria-labelledby="how-title">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-label">How it works</p>
+      <h2 class="section-title" id="how-title">From your listing<br />to ChatGPT's <em>answers</em>.</h2>
+    </div>
+    <ol class="values-grid audit-steps" role="list">
+      {howItWorks.map((s, i) => (
+        <li class="value-card">
+          <span class="value-num">{String(i + 1).padStart(2, '0')}</span>
+          <h3>{s.title}</h3>
+          <p>{s.body}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
