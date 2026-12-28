@@ -8,7 +8,7 @@ export const howItWorks = [
   },
   {
     title: 'Write up to 20 customer questions',
-    body: 'We write up to 20 questions a customer might ask about your trade in those towns, such as who they would recommend for a job. Your business name is never in them, so nothing points ChatGPT towards you.',
+    body: 'We write up to 20 questions a customer might ask about your trade in those towns, such as who they would recommend for a job. We don’t add your business name to the questions. They’re written from your type of business, services and towns.',
   },
   {
     title: 'Ask ChatGPT',
